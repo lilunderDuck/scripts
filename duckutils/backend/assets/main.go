@@ -1,49 +1,28 @@
 package assets
 
 import (
-	"fmt"
-	"syscall"
-	"toast/duckutils/backend/debug"
+	"net/http"
+	"path/filepath"
+	"toast/duckutils/backend/carriage"
+	"toast/duckutils/backend/utils"
 )
 
-const CONFUSING_ERROR_MESSAGE = "The operation completed successfully."
+func Register() {
+	execDir := utils.GetCurrentExecDir()
+	carriage.Register("/local-assets/{anything...}", func(res http.ResponseWriter, req *http.Request) {
+		serveFile(res, req, filepath.Join(execDir, "data", req.PathValue("anything")))
+	})
 
-type Server struct {
-	Dll     *syscall.LazyDLL
-	AppName string
+	carriage.Register("/preview", func(res http.ResponseWriter, req *http.Request) {
+		requestedFile := req.URL.Query().Get("path")
+		// ... maybe I should code a path filter here ...
+		// you don't want a random app like this one to randomly access places
+		// like System32, AppData, ... right?
+		serveFile(res, req, requestedFile)
+	})
 }
 
-func (this *Server) MustOpen() string {
-	if debug.IS_ENABLED {
-		debug.InfoLabelf("assets-server", "opening local server...")
-	}
-
-	openServerProc := this.Dll.NewProc("server_open_floodgates")
-	serverAddrRaw, _, err := syscall.SyscallN(openServerProc.Addr(), stringToUintptr(this.AppName))
-	if debug.IS_ENABLED {
-		if err != 0 && err.Error() != CONFUSING_ERROR_MESSAGE {
-			panic(fmt.Errorf("Failed to execute DLL procedure: %v", err))
-		}
-	}
-
-	serverUrlStr := goStringFromUintptr(serverAddrRaw)
-
-	if debug.IS_ENABLED {
-		debug.InfoLabelf("assets-server", "local server listen on: %s", serverUrlStr)
-	}
-	return serverUrlStr
-}
-
-func (this *Server) Close() {
-	if debug.IS_ENABLED {
-		debug.InfoLabelf("assets-server", "closing local server...")
-	}
-
-	closeServerProc := this.Dll.NewProc("server_yeet")
-	_, _, err := syscall.SyscallN(closeServerProc.Addr(), stringToUintptr(this.AppName))
-	if debug.IS_ENABLED {
-		if err != 0 && err.Error() != CONFUSING_ERROR_MESSAGE {
-			panic(fmt.Errorf("Failed to execute DLL procedure: %v", err))
-		}
-	}
+func serveFile(res http.ResponseWriter, req *http.Request, filePath string) {
+	res.Header().Set("Access-Control-Allow-Origin", "*")
+	http.ServeFile(res, req, filePath)
 }
