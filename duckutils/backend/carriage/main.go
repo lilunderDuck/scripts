@@ -61,7 +61,7 @@ func Void(name string, handler func() error) {
 }
 
 // A function that takes JSON as input value and returns nothing
-func JSON2None[ReturnValue any](
+func None2JSON[ReturnValue any](
 	name string,
 	handler func() (ReturnValue, error),
 ) {
@@ -81,7 +81,7 @@ func JSON2None[ReturnValue any](
 }
 
 // A function that takes nothing as input value and returns JSON as output
-func None2JSON[Data any](
+func JSON2None[Data any](
 	name string,
 	handler func(data *Data) error,
 ) {
@@ -103,5 +103,25 @@ func None2JSON[Data any](
 		}
 
 		ResponseInText(res, http.StatusOK, "ok")
+	})
+}
+
+// A function that takes JSON as input value and returns string as output
+func JSON2String[Input any](
+	name string,
+	handler func() (string, error),
+) {
+	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
+		if !isPostRequest(res, req) {
+			return
+		}
+
+		returnVal, err := handler()
+		if err != nil {
+			ResponseInText(res, http.StatusInternalServerError, fmt.Sprintf("duck has exploded while doing the duck ritual: %#v", err))
+			return
+		}
+
+		ResponseInText(res, http.StatusOK, returnVal)
 	})
 }

@@ -8,10 +8,14 @@ import (
 	"toast/duckutils/backend/carriage"
 	"toast/duckutils/backend/debug"
 	"toast/duckutils/backend/heartbeed"
+	"toast/duckutils/backend/native"
 )
 
 type BrowserApp struct {
-	heartbeat           heartbeed.Instance
+	// Just to track if you've closed the browser tab.
+	heartbeat heartbeed.Instance
+	// The browser window handle, this is used for "attaching" the file dialog
+	// into the browser itself.
 	browserWindowHandle uintptr
 }
 
@@ -42,5 +46,6 @@ func (this *BrowserApp) Init(appAssets embed.FS, subDirectory string, appLocalho
 func (this *BrowserApp) Start(port string) {
 	serverInstance := carriage.CreateServer(port)
 	assets.Register()
+	native.Register(this.browserWindowHandle)
 	carriage.StartServer(serverInstance)
 }

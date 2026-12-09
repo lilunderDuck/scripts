@@ -1,0 +1,17 @@
+package native
+
+import (
+	"toast/duckutils/backend/carriage"
+)
+
+// Register all functions that needs OS functionalities.
+func Register(windowHandle uintptr) {
+	carriage.JSON2String("openFileDialog", func(options *OpenFileDialogParam) (string, error) {
+		filePath, err := openFileDialog(options, windowHandle)
+		if err != nil {
+			return "", err
+		}
+
+		return filePath, nil
+	})
+}
