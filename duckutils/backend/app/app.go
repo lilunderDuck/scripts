@@ -4,11 +4,11 @@ import (
 	"embed"
 	"io/fs"
 	"net/http"
-	"toast/duckutils/backend/assets"
+	"toast/duckutils/backend/app/assets"
+	"toast/duckutils/backend/app/heartbeed"
+	"toast/duckutils/backend/app/native"
 	"toast/duckutils/backend/carriage"
 	"toast/duckutils/backend/debug"
-	"toast/duckutils/backend/heartbeed"
-	"toast/duckutils/backend/native"
 )
 
 type BrowserApp struct {
