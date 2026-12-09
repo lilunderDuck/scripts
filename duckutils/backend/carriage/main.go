@@ -109,14 +109,20 @@ func JSON2None[Data any](
 // A function that takes JSON as input value and returns string as output
 func JSON2String[Input any](
 	name string,
-	handler func() (string, error),
+	handler func(param *Input) (string, error),
 ) {
 	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
 		if !isPostRequest(res, req) {
 			return
 		}
 
-		returnVal, err := handler()
+		requestData, err := ReadRequestInJson[Input](req)
+		if err != nil {
+			ResponseInText(res, http.StatusBadRequest, fmt.Sprintf("the duck ritual cannot parse the incoming data so it can pass it to %s: %#v", name, err))
+			return
+		}
+
+		returnVal, err := handler(requestData)
 		if err != nil {
 			ResponseInText(res, http.StatusInternalServerError, fmt.Sprintf("duck has exploded while doing the duck ritual: %#v", err))
 			return
