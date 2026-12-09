@@ -53,7 +53,7 @@ function debugLogMacroHandler(
 
 export const infoLog = debugLogMacroHandler(
   'DEBUG_INFO',
-  "",
+  "Logs a message into the console only in deverlopment mode.",
   "console.log",
   "info",
   "#2fbdfa"
@@ -61,7 +61,7 @@ export const infoLog = debugLogMacroHandler(
 
 export const warnLog = debugLogMacroHandler(
   'DEBUG_WARN',
-  "",
+  "Logs a warning into the console only in deverlopment mode.",
   "console.warn",
   "warn",
   "#faea3e"
@@ -69,7 +69,7 @@ export const warnLog = debugLogMacroHandler(
 
 export const errorLog = debugLogMacroHandler(
   'DEBUG_ERR',
-  "",
+  "Logs an error message into the console only in deverlopment mode.",
   "console.error",
   "error",
   "#ff5a3d"
