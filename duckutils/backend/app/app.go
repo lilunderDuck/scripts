@@ -19,7 +19,7 @@ type BrowserApp struct {
 	browserWindowHandle uintptr
 }
 
-func NewApp(appName string) *BrowserApp {
+func NewApp() *BrowserApp {
 	return &BrowserApp{
 		heartbeat:           heartbeed.New(),
 		browserWindowHandle: getBrowserWindowHandle(),
