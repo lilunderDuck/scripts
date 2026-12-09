@@ -4,11 +4,11 @@ import (
 	"net/http"
 	"path/filepath"
 	"toast/duckutils/backend/carriage"
-	"toast/duckutils/backend/utils"
+	"toast/duckutils/backend/common"
 )
 
 func Register() {
-	execDir := utils.GetCurrentExecDir()
+	execDir := common.GetCurrentExecDir()
 	carriage.Register("/local-assets/{anything...}", func(res http.ResponseWriter, req *http.Request) {
 		serveFile(res, req, filepath.Join(execDir, "data", req.PathValue("anything")))
 	})
