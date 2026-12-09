@@ -16,7 +16,7 @@ func isPostRequest(res http.ResponseWriter, req *http.Request) bool {
 	return true
 }
 
-func RegisterFn[Data any, ReturnValue any](
+func RegisterHandler[Data any, ReturnValue any](
 	name string,
 	handler func(data *Data) (ReturnValue, error),
 ) {
@@ -41,7 +41,7 @@ func RegisterFn[Data any, ReturnValue any](
 	})
 }
 
-func RegisterFnAction(name string, handler func() error) {
+func RegisterAction(name string, handler func() error) {
 	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
 		if !isPostRequest(res, req) {
 			return
@@ -56,7 +56,7 @@ func RegisterFnAction(name string, handler func() error) {
 	})
 }
 
-func RegisterFnProducer[ReturnValue any](
+func RegisterProducer[ReturnValue any](
 	name string,
 	handler func() (ReturnValue, error),
 ) {
@@ -75,7 +75,7 @@ func RegisterFnProducer[ReturnValue any](
 	})
 }
 
-func RegisterFnConsumer[Data any](
+func RegisterConsumer[Data any](
 	name string,
 	handler func(data *Data) error,
 ) {
