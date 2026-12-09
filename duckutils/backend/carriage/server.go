@@ -34,7 +34,7 @@ func StartServer(server *http.Server) {
 
 type RouteCloseFn func()
 
-type JSON map[string]any
+// type JSON map[string]any
 
 var validate = validator.New()
 

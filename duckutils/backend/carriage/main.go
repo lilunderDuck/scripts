@@ -1,3 +1,5 @@
+// Provide some helper functions to register function so that the frontend can call
+// them by a POST request.
 package carriage
 
 import (
@@ -16,7 +18,8 @@ func isPostRequest(res http.ResponseWriter, req *http.Request) bool {
 	return true
 }
 
-func RegisterHandler[Data any, ReturnValue any](
+// A function that takes JSON as input value and returns another JSON as output
+func JSON2JSON[Data any, ReturnValue any](
 	name string,
 	handler func(data *Data) (ReturnValue, error),
 ) {
@@ -41,7 +44,8 @@ func RegisterHandler[Data any, ReturnValue any](
 	})
 }
 
-func RegisterAction(name string, handler func() error) {
+// A function that takes no input and output
+func Void(name string, handler func() error) {
 	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
 		if !isPostRequest(res, req) {
 			return
@@ -56,7 +60,8 @@ func RegisterAction(name string, handler func() error) {
 	})
 }
 
-func RegisterProducer[ReturnValue any](
+// A function that takes JSON as input value and returns nothing
+func JSON2None[ReturnValue any](
 	name string,
 	handler func() (ReturnValue, error),
 ) {
@@ -75,7 +80,8 @@ func RegisterProducer[ReturnValue any](
 	})
 }
 
-func RegisterConsumer[Data any](
+// A function that takes nothing as input value and returns JSON as output
+func None2JSON[Data any](
 	name string,
 	handler func(data *Data) error,
 ) {
