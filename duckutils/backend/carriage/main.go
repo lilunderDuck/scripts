@@ -131,3 +131,29 @@ func JSON2String[Input any](
 		ResponseInText(res, http.StatusOK, returnVal)
 	})
 }
+
+// A function that takes string as input value and returns nothing
+func String2None(
+	name string,
+	handler func(data string) error,
+) {
+	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
+		if !isPostRequest(res, req) {
+			return
+		}
+
+		requestData, err := ReadRequestAsString(req)
+		if err != nil {
+			ResponseInText(res, http.StatusBadRequest, fmt.Sprintf("the duck ritual cannot parse the incoming data so it can pass it to %s: %#v", name, err))
+			return
+		}
+
+		err = handler(requestData)
+		if err != nil {
+			ResponseInText(res, http.StatusInternalServerError, fmt.Sprintf("duck has exploded while doing the duck ritual: %#v", err))
+			return
+		}
+
+		ResponseInText(res, http.StatusOK, "ok")
+	})
+}

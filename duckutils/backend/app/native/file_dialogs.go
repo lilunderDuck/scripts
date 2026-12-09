@@ -1,6 +1,13 @@
 package native
 
-import "github.com/ncruces/zenity"
+import (
+	"fmt"
+	"os/exec"
+	"runtime"
+	"toast/duckutils/backend/debug"
+
+	"github.com/ncruces/zenity"
+)
 
 type OpenFileDialogParam struct {
 	Title  string                    `json:"title"`
@@ -37,4 +44,24 @@ func openFileDialog(options *OpenFileDialogParam, windowHandle uintptr) (string,
 	}
 
 	return filePath, nil
+}
+
+func openExplorer(path string) error {
+	if debug.IS_ENABLED {
+		debug.InfoLabelf("explorer", "opening %s", debug.FormatPath(path))
+	}
+	var cmd *exec.Cmd
+
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("powershell", "ii", path)
+	case "darwin":
+		cmd = exec.Command("open", "-R", path)
+	case "linux":
+		cmd = exec.Command("xdg-open", path)
+	default:
+		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+	}
+
+	return cmd.Run()
 }

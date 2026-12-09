@@ -14,4 +14,8 @@ func Register(windowHandle uintptr) {
 
 		return filePath, nil
 	})
+
+	carriage.String2None("showFileInExplorer", func(fileOrFolderPath string) error {
+		return openExplorer(fileOrFolderPath)
+	})
 }

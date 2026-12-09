@@ -3,6 +3,7 @@ package carriage
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"toast/duckutils/backend/debug"
 	"toast/duckutils/backend/flags"
@@ -52,6 +53,15 @@ func ReadRequestInJson[T any](request *http.Request) (*T, error) {
 	}
 
 	return &out, err
+}
+
+func ReadRequestAsString(request *http.Request) (string, error) {
+	bodyBytes, err := io.ReadAll(request.Body)
+	if err != nil {
+		return "", err
+	}
+
+	return string(bodyBytes), nil
 }
 
 // Sends a JSON response to the client with the specified HTTP status code.
