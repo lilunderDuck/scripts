@@ -19,7 +19,7 @@ type OpenDialogFilterOptions struct {
 	Patterns []string `json:"patterns"`
 }
 
-func openFileDialog(options *OpenFileDialogParam, windowHandle uintptr) (string, error) {
+func OpenFileDialog(options *OpenFileDialogParam, windowHandle uintptr) (string, error) {
 	fileFilters := zenity.FileFilters{}
 	for i := 0; i < len(options.Filter); i++ {
 		value := options.Filter[i]
@@ -46,7 +46,7 @@ func openFileDialog(options *OpenFileDialogParam, windowHandle uintptr) (string,
 	return filePath, nil
 }
 
-func openExplorer(path string) error {
+func OpenExplorer(path string) error {
 	if debug.IS_ENABLED {
 		debug.InfoLabelf("explorer", "opening %s", debug.FormatPath(path))
 	}
