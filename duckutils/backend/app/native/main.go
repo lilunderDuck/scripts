@@ -7,7 +7,7 @@ import (
 // Register all functions that needs OS functionalities.
 func Register(windowHandle uintptr) {
 	carriage.JSON2String("openFileDialog", func(options *OpenFileDialogParam) (string, error) {
-		filePath, err := openFileDialog(options, windowHandle)
+		filePath, err := OpenFileDialog(options, windowHandle)
 		if err != nil {
 			return "", err
 		}
@@ -16,6 +16,6 @@ func Register(windowHandle uintptr) {
 	})
 
 	carriage.String2None("showFileInExplorer", func(fileOrFolderPath string) error {
-		return openExplorer(fileOrFolderPath)
+		return OpenExplorer(fileOrFolderPath)
 	})
 }
