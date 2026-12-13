@@ -4,8 +4,8 @@ import { type Component, createSignal, Index, type JSX, Show, splitProps } from 
 // ...
 import { Tooltip } from "../Tooltip"
 import { Button } from "../Button"
-import { BaseOnChangeHandler } from "../../../hook"
 import { Label } from "../Label"
+import type { BaseOnChangeHandler } from "./types"
 
 const input__createButtonWrapper = css`
   width: 100%;
@@ -69,19 +69,18 @@ export function ListInput(props: IListInputProps) {
         {props.label}
       </Label>
       
-      {/* Index is used here because strings can be identical ('') */}
       <Index each={values()}>
         {(inputValue, inputIndex) => (
           <props.inputComponent$ 
             id={getRowInputId()}
-            value={inputValue()} // Index passes inputValue as a signal accessor
+            value={inputValue()}
             placeholder={props.inputPlaceholder$}
             onInput={(inputEvent) => {
               const newValue = inputEvent.currentTarget.value
               
               setValues(prev => {
                 const next = [...prev]
-                next[inputIndex] = newValue // inputIndex is just a raw number in <Index>
+                next[inputIndex] = newValue
                 fireInputEvent(next)
                 return next
               })

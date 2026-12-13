@@ -1,11 +1,11 @@
 import { css } from "molcss"
 import { splitProps } from "solid-js"
-import { BaseOnChangeHandler } from "../../../hook"
 import { Label } from "../Label"
 import { Button } from "../Button"
 import { BsX } from "solid-icons/bs"
-import { Ref } from "../../../utils"
 import { allowFocusRing } from "../style"
+import type { BaseOnChangeHandler } from "./types"
+import type { Ref } from "../../types"
 
 const input__inputSection = css`
   padding-bottom: 10px;

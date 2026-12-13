@@ -1,8 +1,7 @@
 import { css } from "molcss"
-import { JSX, Show, splitProps } from "solid-js"
-import { BaseOnChangeHandler } from "../../../hook"
+import { type JSX, Show, splitProps } from "solid-js"
 import { Label } from "../Label"
-import { allowFocusRing } from "../style"
+import type { BaseOnChangeHandler } from "./types"
 
 const input__inputSection = css`
   padding-bottom: 10px;
@@ -50,7 +49,7 @@ export function TextInput<Multiline extends boolean = false>(props: TextInputPro
         // @ts-ignore
         <input
           {...inputProps}
-          class={`${input__input} ${allowFocusRing}`}
+          class={`${input__input}`}
           type="text"
           spellcheck={false}
           autocomplete="off"
@@ -62,7 +61,7 @@ export function TextInput<Multiline extends boolean = false>(props: TextInputPro
         <textarea
           {...inputProps}
           spellcheck={false}
-          class={`${input__input} ${allowFocusRing}`}
+          class={`${input__input}`}
           id={INPUT_ID}
           onInput={inputHandler}
         />

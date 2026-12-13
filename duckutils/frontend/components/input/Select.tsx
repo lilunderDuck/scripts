@@ -1,12 +1,12 @@
 import { Anchor, Content, Portal, Root } from "@corvu/popover"
-import { Component, createMemo, createSignal, For, Show } from "solid-js"
+import { type Component, createMemo, createSignal, For, Show } from "solid-js"
 import { FaSolidCheck } from "solid-icons/fa"
 // ...
 import { css } from "molcss"
 // ...
 import { Label } from "../Label"
 import { Button } from "../Button"
-import { BaseOnChangeHandler } from "../../../hook"
+import type { BaseOnChangeHandler } from "./types"
 
 const select__root = css`
   padding-bottom: 10px;
@@ -20,7 +20,7 @@ const select__content = css`
   margin-top: 5px;
   user-select: none;
   text-align: left;
-  `
+`
 
 const select__popoverContent = css`
   padding-inline: 10px;
