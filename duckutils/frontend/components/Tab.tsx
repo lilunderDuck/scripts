@@ -1,5 +1,5 @@
 import { css } from "molcss"
-import { Accessor, createContext, createSignal, For, ParentProps, Setter, Show, useContext, VoidComponent } from "solid-js"
+import { type Accessor, createContext, createSignal, For, type ParentProps, type Setter, Show, useContext, type VoidComponent } from "solid-js"
 
 const dialog__tabSection = css`
   padding-block: 5px;
