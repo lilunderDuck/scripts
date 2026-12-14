@@ -3,7 +3,6 @@ import { splitProps } from "solid-js"
 import { Label } from "../Label"
 import { Button } from "../Button"
 import { BsX } from "solid-icons/bs"
-import { allowFocusRing } from "../style"
 import type { BaseOnChangeHandler } from "./types"
 import type { Ref } from "../../types"
 
@@ -64,7 +63,7 @@ export function NumberInput(props: NumberInputProps) {
             if (isNaN(value)) return
             props.onChange$?.(value)
           }}
-          class={`${input__input} ${allowFocusRing}`}
+          class={`${input__input}`}
           type="number"
           spellcheck={false}
           autocomplete="off"

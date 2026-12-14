@@ -11,12 +11,14 @@
     "build": "bun run build.ts"
   },
   "dependencies": {
+    "@corvu/popover": "^0.2.0",
     "@corvu/tooltip": "^0.2.2",
     "ast-kit": "^3.0.0",
     "fast-glob": "^3.3.3",
     "fastest-validator": "^1.19.1",
     "magic-string": "^1.2.0",
     "molcss": "^0.2.5",
+    "solid-icons": "^2.0.0",
     "solid-js": "1.9.12",
     "tsconfig-paths": "^4.2.0",
     "vite": "^8.1.4",
