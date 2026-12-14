@@ -2,7 +2,7 @@ import { Match, Switch } from "solid-js"
 // ...
 import { css } from "molcss"
 // ...
-import type { IconTheme, Renderable } from "../util"
+import { type IconTheme, type Renderable, ToastType } from "../util"
 import { Error, Loader, Success } from '.'
 
 const iconContainer = css`

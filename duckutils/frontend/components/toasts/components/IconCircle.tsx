@@ -15,8 +15,8 @@ export function MainCircle(props: { fill: string }) {
       <animate attributeName="opacity" values="0; 1; 1" {...publicProps} />
       <animate attributeName="r" values="0; 17.5; 16" {...publicProps} />
     </circle>
-  );
-};
+  )
+}
 
 export function SecondaryCircle(props: { fill: string; begin?: string }) {
   const publicProps: JSX.AnimateSVGAttributes<SVGAnimateElement> = {

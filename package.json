@@ -11,6 +11,7 @@
     "build": "bun run build.ts"
   },
   "dependencies": {
+    "@corvu/tooltip": "^0.2.2",
     "ast-kit": "^3.0.0",
     "fast-glob": "^3.3.3",
     "fastest-validator": "^1.19.1",

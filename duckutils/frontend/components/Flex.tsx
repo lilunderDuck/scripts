@@ -1,5 +1,5 @@
 import { css } from "molcss"
-import { HTMLAttributes } from "../../utils"
+import type { HTMLAttributes } from "../types"
 // ...
 
 const spacer = css`

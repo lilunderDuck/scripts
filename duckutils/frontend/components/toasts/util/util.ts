@@ -1,9 +1,11 @@
 import type { Ref } from '../../../types'
 // ...
 import { setDefaultOpts, defaultOpts, store, dispatch, defaultToasterOptions } from '../core'
-import type { 
-  IToasterProps, 
-  Toast, 
+import { 
+  ToastActionType,
+  ToastPosition,
+  type IToasterProps, 
+  type Toast, 
 } from './toast'
 // ...
 import { css } from 'molcss'

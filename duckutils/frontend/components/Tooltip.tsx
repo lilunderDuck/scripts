@@ -1,4 +1,4 @@
-import { Anchor, Arrow, Content, Portal, Root, RootProps, Trigger } from "@corvu/tooltip"
+import { Anchor, Arrow, Content, Portal, Root, type RootProps, Trigger } from "@corvu/tooltip"
 import { css } from "molcss"
 import { type ParentProps, type JSX, Show } from "solid-js"
 

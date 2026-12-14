@@ -1,5 +1,5 @@
 import { type Action, type State } from '../util/store'
-import type { Toast } from '../util/toast'
+import { ToastActionType, type Toast } from '../util/toast'
 import { createStore, produce as p } from 'solid-js/store'
 
 const [store, setStore] = createStore<State>({
@@ -7,7 +7,7 @@ const [store, setStore] = createStore<State>({
   pausedAt$: undefined,
 })
 
-export const createTimers = () => {
+export function createTimers() {
   const { pausedAt$, toasts$ } = store;
   if (pausedAt$) return;
   const now = Date.now();
@@ -39,7 +39,7 @@ export const createTimers = () => {
 
 const removalQueue = new Map<Toast['id$'], ReturnType<typeof setTimeout>>();
 
-const scheduleRemoval = (toastId: string, unmountDelay: number) => {
+function scheduleRemoval(toastId: string, unmountDelay: number) {
   if (removalQueue.has(toastId)) return;
 
   const timeout = setTimeout(() => {
@@ -53,13 +53,13 @@ const scheduleRemoval = (toastId: string, unmountDelay: number) => {
   removalQueue.set(toastId, timeout);
 };
 
-const unscheduleRemoval = (toastId: string) => {
+function unscheduleRemoval(toastId: string) {
   const timeout = removalQueue.get(toastId);
   removalQueue.delete(toastId);
   if (timeout) clearTimeout(timeout);
 };
 
-export const dispatch = (action: Action) => {
+export function dispatch(action: Action) {
   switch (action.type) {
     case ToastActionType.ADD_TOAST:
       setStore('toasts$', (t) => {

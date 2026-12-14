@@ -1,4 +1,4 @@
-import type { IToasterProps, ToastOptions, ToastTimeouts } from '../util/toast'
+import { ToastPosition, ToastType, type IToasterProps, type ToastOptions, type ToastTimeouts } from '../util/toast'
 
 export const defaultTimeouts: ToastTimeouts = {
   [ToastType.BLANK]: 4000,

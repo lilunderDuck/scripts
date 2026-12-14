@@ -1,5 +1,5 @@
 import { css } from "molcss"
-import { Component, createEffect, createSignal, ParentProps, Show } from "solid-js"
+import { type Component, createEffect, createSignal, type ParentProps, Show } from "solid-js"
 import { Portal } from "solid-js/web"
 
 const dialog__dialog = css`

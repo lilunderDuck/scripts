@@ -6,7 +6,9 @@ import {
   type ToastHandler,
   type Renderable,
   type ValueOrFunction,
-  type ToastOptions, 
+  type ToastOptions,
+  ToastType,
+  ToastActionType, 
 } from '../util/toast'
 import { 
   defaultToasterOptions, 
