@@ -1,12 +1,13 @@
-import type { ConfigEnv, ESBuildOptions } from "vite"
+import type { ConfigEnv, ESBuildOptions, UserConfig } from "vite"
 import path from "node:path"
 // ...
 import molcssPlugin from "molcss/vite-plugin"
 import solidPlugin from 'vite-plugin-solid'
+// ...
 import { macroPlugin } from "./macros/main"
 import { httpDebugLogPlugin } from "./http-debug-log"
 
-export function config({ command }: ConfigEnv) {
+export function config({ command }: ConfigEnv, basePath: string): UserConfig {
   const isDevMode = command !== "build"
 
   const esbuildOptions = isDevMode ? {} : {
@@ -34,9 +35,10 @@ export function config({ command }: ConfigEnv) {
     },
     publicDir: "./public",
     resolve: {
+      preserveSymlinks: true,
       alias: {
-        "~": path.resolve(__dirname, "./frontend"),
-        "duckutils": path.resolve(__dirname, "./duckutils")
+        "~": path.resolve(basePath, "./frontend"),
+        "duckutils": path.resolve(basePath, "./duckutils")
       }
     }
   } 
