@@ -20,9 +20,6 @@ export function config({ command }: ConfigEnv) {
       macroPlugin('../@types/macro.d.ts', isDevMode),
       httpDebugLogPlugin()
     ],
-    server: {
-      port: 3000,
-    },
     build: {
       target: 'esnext',
       outDir: "./build/dist"
@@ -30,7 +27,7 @@ export function config({ command }: ConfigEnv) {
     esbuild: {
       ...esbuildOptions,
       define: {
-        TOAST_DEBUG: isDevMode
+        TOAST_DEBUG: `${isDevMode}`
       }
     },
     publicDir: "./public",
