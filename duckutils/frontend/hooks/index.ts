@@ -1,5 +1,4 @@
 export * from "./useToggle"
-export * from "./createTabs"
 export * from "./media"
 export * from "./useDocumentEventListener"
 export * from "./usePersistedSignal"

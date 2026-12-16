@@ -20,7 +20,7 @@ export function config({ command }: ConfigEnv, basePath: string): UserConfig {
       molcssPlugin({
         content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/**/*.{js,jsx,ts,tsx}'],
       }),
-      macroPlugin('./duckutils/@types/macro.d.ts', isDevMode),
+      macroPlugin('./duckutils/macro.d.ts', isDevMode),
       httpDebugLogPlugin()
     ],
     build: {

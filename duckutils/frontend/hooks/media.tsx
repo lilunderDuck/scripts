@@ -1,6 +1,5 @@
 import { createEffect, createSignal, onCleanup } from "solid-js"
 // ...
-import { DEBUG_ASSERT, DEBUG_ERR_LABEL, DEBUG_INFO_LABEL, DEBUG_WARN_LABEL } from "macro-def"
 import type { HTMLAttributes, Ref } from "../types"
 
 type MediaPlayerProps<T extends "audio" | "video"> = Omit<
