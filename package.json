@@ -2,7 +2,8 @@
   "name": "const_config",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "vite-plugin-solid": "^2.11.17"
   },
   "peerDependencies": {
     "typescript": "^5"
