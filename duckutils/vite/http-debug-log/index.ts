@@ -1,5 +1,6 @@
 import { Plugin } from "vite"
 import { readFileSync } from "node:fs"
+import path from "node:path"
 
 export function httpDebugLogPlugin(): Plugin {
   return {
@@ -8,7 +9,7 @@ export function httpDebugLogPlugin(): Plugin {
       return [
         {
           tag: 'script',
-          children: readFileSync('./debug-hook.ts', { encoding: "utf-8" }),
+          children: readFileSync(path.resolve(__dirname, './debug-hook.ts'), { encoding: "utf-8" }),
           injectTo: 'head',
         }
       ];

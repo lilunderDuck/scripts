@@ -1,4 +1,6 @@
 import type { ConfigEnv, ESBuildOptions } from "vite"
+import path from "node:path"
+// ...
 import molcssPlugin from "molcss/vite-plugin"
 import solidPlugin from 'vite-plugin-solid'
 import { macroPlugin } from "./macros/main"
@@ -17,7 +19,7 @@ export function config({ command }: ConfigEnv) {
       molcssPlugin({
         content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/**/*.{js,jsx,ts,tsx}'],
       }),
-      macroPlugin('../@types/macro.d.ts', isDevMode),
+      macroPlugin('./duckutils/@types/macro.d.ts', isDevMode),
       httpDebugLogPlugin()
     ],
     build: {
@@ -33,8 +35,8 @@ export function config({ command }: ConfigEnv) {
     publicDir: "./public",
     resolve: {
       alias: {
-        "~": "./frontend",
-        "duckutils": "./duckutils"
+        "~": path.resolve(__dirname, "./frontend"),
+        "duckutils": path.resolve(__dirname, "./duckutils")
       }
     }
   } 
