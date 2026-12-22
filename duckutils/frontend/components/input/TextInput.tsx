@@ -29,6 +29,7 @@ interface ITextInputProps extends IBaseInputProps<string> {
    * @default undefined // renders <input> element (single-line text input).
    */
   multiline$?: boolean
+
   /**Set the amount of rows for multi-line text input. Only works if you set
    * `multiline$` to `true`.
    */
@@ -44,7 +45,6 @@ export function TextInput(props: ITextInputProps) {
   const INPUT_ID = `i_${Math.floor(Math.random() * 100)}`
 
   const inputHandler = (inputEvent: InputEvent) => {
-    props.onChange$((inputEvent.currentTarget as HTMLTextAreaElement | HTMLInputElement).value)
   }
 
   return (

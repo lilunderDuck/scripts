@@ -16,9 +16,4 @@ export interface IBaseInputProps<T extends any> {
   error?: string
   /**Whenever you want to require someone to must put something into this input. */
   required?: boolean
-  /**Fired when something has changed
-   * @param value the new value of the input
-   * @returns basically anything, ignore it.
-   */
-  onChange$(value: T): any
 }
