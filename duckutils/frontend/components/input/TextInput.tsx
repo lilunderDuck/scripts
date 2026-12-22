@@ -1,7 +1,9 @@
+import { Show, splitProps } from "solid-js"
+// ...
 import { css } from "molcss"
-import { type JSX, Show, splitProps } from "solid-js"
+// ...
 import { Label } from "../Label"
-import type { BaseOnChangeHandler } from "./types"
+import type { IBaseInputProps } from "./types"
 
 const input__inputSection = css`
   padding-bottom: 10px;
@@ -20,18 +22,23 @@ const input__inputErrorText = css`
   color: var(--red);
 `
 
-type TextInputProps<Multiline extends boolean> = {
-  label?: string
-  placeholder?: string
-  value?: string | undefined
-  error?: string
-  required?: boolean
-  multiline$?: Multiline
+interface ITextInputProps extends IBaseInputProps<string> {
+  /**When set to `true`, the component will render a `textarea` instead,
+   * or... multi-line text input.
+   * 
+   * @default undefined // renders <input> element (single-line text input).
+   */
+  multiline$?: boolean
+  /**Set the amount of rows for multi-line text input. Only works if you set
+   * `multiline$` to `true`.
+   */
   rows?: number
-  onInput: JSX.EventHandler<HTMLInputElement, InputEvent>
-} & BaseOnChangeHandler<string>
+}
 
-export function TextInput<Multiline extends boolean = false>(props: TextInputProps<Multiline>) {
+/**A good old text input, it's fine.
+ * @see {@link ITextInputProps} for this component options.
+ */
+export function TextInput(props: ITextInputProps) {
   const [, inputProps] = splitProps(props, ['label', 'error', 'multiline$'])
 
   const INPUT_ID = `i_${Math.floor(Math.random() * 100)}`
@@ -42,11 +49,12 @@ export function TextInput<Multiline extends boolean = false>(props: TextInputPro
 
   return (
     <section class={input__inputSection}>
-      <Label for={INPUT_ID}>
-        {props.label}
-      </Label>
+      <Show when={props.label}>
+        <Label for={INPUT_ID}>
+          {props.label}
+        </Label>
+      </Show>
       <Show when={props.multiline$} fallback={
-        // @ts-ignore
         <input
           {...inputProps}
           class={`${input__input}`}
@@ -57,7 +65,6 @@ export function TextInput<Multiline extends boolean = false>(props: TextInputPro
           onInput={inputHandler}
         />
       }>
-        {/* @ts-ignore */}
         <textarea
           {...inputProps}
           spellcheck={false}
