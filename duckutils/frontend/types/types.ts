@@ -5,6 +5,7 @@ export interface IContextBridge<T> {
   context$: T
 }
 
+/**Representing all HTML tags, basically. */
 export type HTMLTags = keyof HTMLElementTagNameMap
 
 /**Short-hand for
@@ -45,29 +46,47 @@ export type EventType<
   >[0];
 // ...
 
-/**A type representing an reference to a DOM element 
+/**Representing a reference to a DOM element 
  * @template ElementName the html element name, example: `'div'` 
  */
 export type Ref<ElementName extends HTMLTags> = HTMLElementTagNameMap[ElementName]
 
-/**A type representing any function, regardless of its parameters or return type. */
+/**A type representing any function with any amount of parameters and return anything. 
+ * @param anything basically any argument
+ * @returns can return anything
+*/
 export type AnyFunction = (...anything: any[]) => any
-/**A type representing a function with no arguments and can return anything. */
+
+/**A type representing a function with no parameters and can return anything. */
 export type AnyNoArgsFunction = () => any
-/**A type representing a async function with no arguments and can return any `Promise`. */
-export type AnyNoArgsAsyncFunction = (...anything: any[]) => Promise<any>
 
-/**A type representing any object, where the keys are strings and the values can be of any type. */
-export type AnyObject = Record<string, any>
+/**A type representing an async function with any amount of parameters and can return any `Promise`. 
+ * @param anything basically any argument
+ * @returns can return some kind of `Promise`
+ */
+export type AnyAsyncFunction = (...anything: any[]) => Promise<any>
 
+/**A type representing any object. 
+ * 
+ * @note `Record<string, unknown>` is annoying to use since you have to check the props
+ * everytime you use. I put `any` because I like to play with fire, don't `@me` for that.
+ */
+export type AnyObject = Record<string | number, any>
+
+/**A type representing any class. */
 export type AnyClass = abstract new (...args: any) => any
 
+/**This is just presenting the return type of solid-js's 
+ * [`createStore()`](https://v1.solidjs.com/reference/store-utilities/create-store) hook.
+ */
 export type SolidStore<T> = [T, SetStoreFunction<T>]
 
 /**A generic interface used to represent a component that has many actions. 
  * 
  * That means if a component extends this interface, you have to handle each action type
  * of that component as well.
+ * 
+ * Example might be... a dropdown, context menu.
  */
 export interface IActionHandler<T> {
   /**Processes a specific action.
