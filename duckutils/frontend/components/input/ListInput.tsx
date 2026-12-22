@@ -5,7 +5,7 @@ import { type Component, createSignal, Index, type JSX, Show, splitProps } from 
 import { Tooltip } from "../Tooltip"
 import { Button } from "../Button"
 import { Label } from "../Label"
-import type { BaseOnChangeHandler } from "./types"
+import type { IBaseInputProps } from "./types"
 
 const input__createButtonWrapper = css`
   width: 100%;
@@ -29,16 +29,17 @@ interface IListInputComponentProps {
   id?: string
 }
 
-interface IListInputProps extends BaseOnChangeHandler<string[]> {
-  value?: string[]
-  label?: string
+interface IListInputProps extends IBaseInputProps<string[]> {
+  /** */
+  value$?: string[]
+  label$?: string
   inputComponent$: Component<IListInputComponentProps>
   inputPlaceholder$?: string
 }
 
 export function ListInput(props: IListInputProps) {
   // Initialize state directly from props. Default to an array with one empty string.
-  const [values, setValues] = createSignal(props.value ?? [''])
+  const [values, setValues] = createSignal(props.value$ ?? [''])
 
   const fireInputEvent = (currentValues: string[]) => {
     props.onChange$(currentValues)
@@ -63,10 +64,21 @@ export function ListInput(props: IListInputProps) {
 
   const getRowInputId = () => `li_${Math.floor(Math.random() * 100_000)}`
 
+  const whileChoosing = (inputIndex: number): IListInputComponentProps["onInput"] => (inputEvent) => {
+    const newValue = inputEvent.currentTarget.value
+    
+    setValues(prev => {
+      const next = [...prev]
+      next[inputIndex] = newValue
+      fireInputEvent(next)
+      return next
+    })
+  }
+
   return (
     <section>
       <Label>
-        {props.label}
+        {props.label$}
       </Label>
       
       <Index each={values()}>
@@ -75,16 +87,7 @@ export function ListInput(props: IListInputProps) {
             id={getRowInputId()}
             value={inputValue()}
             placeholder={props.inputPlaceholder$}
-            onInput={(inputEvent) => {
-              const newValue = inputEvent.currentTarget.value
-              
-              setValues(prev => {
-                const next = [...prev]
-                next[inputIndex] = newValue
-                fireInputEvent(next)
-                return next
-              })
-            }}
+            onInput={whileChoosing(inputIndex)}
             onDelete$={() => deleteInputByIndex(inputIndex)}
             disabled={values().length === 1}
           />
