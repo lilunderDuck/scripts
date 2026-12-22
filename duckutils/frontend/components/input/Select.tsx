@@ -5,7 +5,7 @@ import { FaSolidCheck } from "solid-icons/fa"
 import { css } from "molcss"
 // ...
 import { Label } from "../Label"
-import { Button } from "../Button"
+import { Button, ButtonVariant } from "../Button"
 import type { BaseOnChangeHandler } from "./types"
 
 const select__root = css`
@@ -233,7 +233,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
           </For>
 
           <div class={css`display: flex; justify-content: flex-end;`}>
-            <Button variant$="secondary$" onClick={closeItemSelectPopover}>
+            <Button variant$={ButtonVariant.DANGER} onClick={closeItemSelectPopover}>
               Close
             </Button>
           </div>

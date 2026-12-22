@@ -115,7 +115,7 @@ export function DefaultTextListInput(props: IListInputComponentProps) {
       />
       <Show when={!props.disabled}>
         <Tooltip label$="Delete row" placement$="right">
-          <Button type$="icon$" onClick={props.onDelete$}>
+          <Button size$="icon$" onClick={props.onDelete$}>
             <BsX />
           </Button>
         </Tooltip>

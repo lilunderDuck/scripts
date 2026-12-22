@@ -3,9 +3,10 @@ import { TbFillZoomCancel, TbFillZoomIn, TbFillZoomOut } from 'solid-icons/tb'
 // ...
 import { css } from "molcss"
 // ...
-import { Button, Tooltip } from "~/components"
 // ...
 import { useZoomAndPanContext } from "./ZoomAndPanProvider"
+import { Tooltip } from "../Tooltip"
+import { Button, ButtonSize, ButtonVariant } from "../Button"
 
 const buttonRow__root = css`
   gap: 5px;

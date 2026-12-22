@@ -1,8 +1,9 @@
 import { css } from "molcss"
 import { splitProps } from "solid-js"
-import { Label } from "../Label"
-import { Button } from "../Button"
 import { BsX } from "solid-icons/bs"
+// ...
+import { Label } from "../Label"
+import { Button, ButtonVariant } from "../Button"
 import type { BaseOnChangeHandler } from "./types"
 import type { Ref } from "../../types"
 
@@ -70,7 +71,7 @@ export function NumberInput(props: NumberInputProps) {
           id={INPUT_ID}
           ref={inputRef}
         />
-        <Button variant$="danger$" onClick={() => {
+        <Button variant$={ButtonVariant.DANGER} onClick={() => {
           props.onChange$?.(undefined)
           inputRef.value = ""
         }}>
