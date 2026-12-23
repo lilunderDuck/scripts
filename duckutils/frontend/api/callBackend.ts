@@ -75,3 +75,60 @@ export function voidFn(name: string) {
     }
   }
 }
+
+export function none2string(name: string) {
+  console.log("api", "REGISTERING duck_fn:" + name)
+
+  return async (): Promise<string> => {
+    console.log("api", "dispatch:", name)
+    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
+
+    if (TOAST_DEBUG) {
+      if (response.status >= 400) {
+        throw new Error(await response.text())
+      }
+    }
+
+    return response.json() as Promise<string>
+  }
+}
+
+export function string2none(name: string) {
+  if (TOAST_DEBUG) {
+    console.log("api", "REGISTERING duck_fn:" + name)
+  }
+
+  return async (incomingData: string): Promise<void> => {
+    console.log("api", "dispatch:", name)
+    const response = await fetch(BACKEND_FN_ROUTE + name, {
+      method: "POST",
+      body: JSON.stringify(incomingData)
+    })
+
+    if (TOAST_DEBUG) {
+      if (response.status >= 400) {
+        throw new Error(await response.text())
+      }
+    }
+  }
+}
+
+export function string2string(name: string) {
+  console.log("api", "REGISTERING duck_fn:" + name)
+
+  return async (incomingData: string): Promise<string> => {
+    console.log("api", "dispatch:", name)
+    const response = await fetch(BACKEND_FN_ROUTE + name, {
+      method: "POST",
+      body: JSON.stringify(incomingData)
+    })
+
+    if (TOAST_DEBUG) {
+      if (response.status >= 400) {
+        throw new Error(await response.text())
+      }
+    }
+
+    return response.json() as Promise<string>
+  }
+}

@@ -1,9 +1,10 @@
-package native
+package app
 
 import (
 	"fmt"
 	"os/exec"
 	"runtime"
+	"toast/duckutils/backend/carriage"
 	"toast/duckutils/backend/debug"
 
 	"github.com/ncruces/zenity"
@@ -64,4 +65,20 @@ func OpenExplorer(path string) error {
 	}
 
 	return cmd.Run()
+}
+
+// Register all functions that needs OS functionalities.
+func registerFileDialogFn(windowHandle uintptr) {
+	carriage.JSON2String("openFileDialog", func(options *OpenFileDialogParam) (string, error) {
+		filePath, err := OpenFileDialog(options, windowHandle)
+		if err != nil {
+			return "", err
+		}
+
+		return filePath, nil
+	})
+
+	carriage.String2None("showFileInExplorer", func(fileOrFolderPath string) error {
+		return OpenExplorer(fileOrFolderPath)
+	})
 }

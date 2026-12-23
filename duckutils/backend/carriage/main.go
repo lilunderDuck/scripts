@@ -157,3 +157,47 @@ func String2None(
 		ResponseInText(res, http.StatusOK, "ok")
 	})
 }
+
+func None2String(
+	name string,
+	handler func() (string, error),
+) {
+	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
+		if !isPostRequest(res, req) {
+			return
+		}
+
+		value, err := handler()
+		if err != nil {
+			ResponseInText(res, http.StatusInternalServerError, fmt.Sprintf("duck has exploded while doing the duck ritual: %#v", err))
+			return
+		}
+
+		ResponseInText(res, http.StatusOK, value)
+	})
+}
+
+func String2String(
+	name string,
+	handler func(data string) (string, error),
+) {
+	Register(FN_ROUTE_NAME+name, func(res http.ResponseWriter, req *http.Request) {
+		if !isPostRequest(res, req) {
+			return
+		}
+
+		requestData, err := ReadRequestAsString(req)
+		if err != nil {
+			ResponseInText(res, http.StatusBadRequest, fmt.Sprintf("the duck ritual cannot parse the incoming data so it can pass it to %s: %#v", name, err))
+			return
+		}
+
+		value, err := handler(requestData)
+		if err != nil {
+			ResponseInText(res, http.StatusInternalServerError, fmt.Sprintf("duck has exploded while doing the duck ritual: %#v", err))
+			return
+		}
+
+		ResponseInText(res, http.StatusOK, value)
+	})
+}
