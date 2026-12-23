@@ -4,7 +4,7 @@ import { css } from "molcss"
 // ...
 // ...
 import { RangeInput } from "./input"
-import type { MediaPlayer } from "../hooks"
+import { type createMediaPlayer, type MediaPlayer } from "../hooks"
 import type { EventHandler } from "../types"
 import { formatSecondsToMMSS } from "../utils"
 
@@ -39,8 +39,13 @@ const slider__tooltip = css`
 `
 
 interface IMediaProgressSlider {
-  disabled?: boolean
+  /**The `MediaPlayer` object itself, can be created by using `createMediaPlayer` hook. 
+   * @see {@link createMediaPlayer}
+   * @see {@link MediaPlayer}
+   */
   player$: MediaPlayer<"video" | "audio">
+  /**Prevents the slider from being dragged or not by setting this prop here */
+  disabled?: boolean
 }
 
 /**A component that renders the current progress of a video/audio and handles seeking. 
@@ -52,7 +57,7 @@ interface IMediaProgressSlider {
  * // use it inside a component.
  * <MediaProgressSlider 
  *   player$={mediaPlayer}
- *   disabled={true} // additionally, you can prevent the slider from being dragged or not by setting this prop here
+ *   disabled={true}
  * />
  * <mediaPlayer.Player$ />
  * ```

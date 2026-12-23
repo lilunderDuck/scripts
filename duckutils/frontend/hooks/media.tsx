@@ -1,30 +1,39 @@
-import { createEffect, createSignal, onCleanup } from "solid-js"
+import { Accessor, createEffect, createSignal, JSX, onCleanup } from "solid-js"
 // ...
 import type { HTMLAttributes, Ref } from "../types"
+import { type MediaProgressSlider } from "../components" // docs only
 
-type MediaPlayerProps<T extends "audio" | "video"> = Omit<
+type CompatibleMediaType = "audio" | "video"
+type MediaPlayerProps<T extends CompatibleMediaType> = Omit<
   HTMLAttributes<T>,
   "onProgress" | "onPlaying" | "onCanPlayThrough" | "onEnded" | "onTimeUpdate" |
   "ref" | "preload"
 >
+
 
 interface IMediaPlayerListener {
   onEnded$(): void
 }
 
 export const enum MediaState {
-	LOADING = 0,
-	PLAYING = 1,
-	PAUSED = 2,
-	ERROR = 3,
-	COMPLETED = 4,
+	LOADING,
+	PLAYING,
+	PAUSED,
+	ERROR,
+	COMPLETED,
 }
 
-// https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/networkState#value
+/**All possible value of `HTMLMediaElement`'s `networkState` read-only property.
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/networkState#value
+ */
 const enum MediaNetworkState {
+  /**There is no data yet. Also, `readyState` is `HAVE_NOTHING`. */
 	NETWORK_EMPTY = 0,
+  /**`HTMLMediaElement` is active and has selected a resource, but is not using the network. */
 	NETWORK_IDLE = 1,
+  /**The browser is downloading `HTMLMediaElement` data. */
 	NETWORK_LOADING = 2,
+  /**No `HTMLMediaElement` source found. */
 	NETWORK_NO_SOURCE = 3
 }
 
@@ -38,29 +47,96 @@ const ERROR_MESSAGE_MAPPING: Record<MediaNetworkState, string> = {
   [MediaNetworkState.NETWORK_NO_SOURCE]: "NETWORK_NO_SOURCE: The audio/video is corrupted or in a unsupported format, or the src is not found.",
 }
 
-/**A hook for that abstracts raw HTML5 `<audio>` and `<video>` elements and handles 
+interface IMediaPlayerHandler<T extends CompatibleMediaType> {
+  /**The current state of the media player. All possible state can be:
+   * ```
+   * MediaState.LOADING
+   * MediaState.PLAYING
+   * MediaState.PAUSED
+   * MediaState.ERROR
+   * MediaState.COMPLETED
+   * ```
+   * 
+   * @default MediaState.LOADING
+   * @see {@link MediaState}
+   */
+  state$: Accessor<MediaState>
+  /**The total length of the current media file in seconds. */
+  totalDuration$: Accessor<number>
+  /**The buffered (downloaded) **in percentage** of the media file, from `0` to `100`.
+   * @default 0 // percent
+   */
+  bufferedProgress$: Accessor<number>
+  /**The current playback timestamp of the media file in seconds. 
+   * @default 0 // second
+   */
+  currentProgress$: Accessor<number>
+  /**Changes the current playback timestamp.
+   * @param time the new timestamp in seconds.
+   * @param shouldUpdateTime set to `false` during slider dragging to temporarily 
+   * prevent updating current media time.
+   */
+  changeCurrentTime$(time: number, shouldUpdateTime: boolean): void
+  /**Pauses the current media player */
+  pause$(): void
+  /**Plays/Resumes media playback */
+  play$(): void
+  /**Sets the media volume.
+   * @param volume A value from `0` (muted) to `100` (full volume).
+   */
+  setVolume$(volume: number): void
+  /**Switches the media player source URL and resets current progress.
+   * @param src the URL of the new audio or video file.
+   */
+  changeSource$(src: string): void
+  /**Gets the direct underlying HTML5 `<audio>` or `<video>` element reference. */
+  ref$(): Ref<T>,
+  /**Gets the current volume level. 
+   * @default 100 // percent
+   */
+  volume$: Accessor<number>,
+  /**Reactive boolean indicating whether the player is currently muted. */
+  isMuted$: Accessor<boolean>,
+  /**Toggles the media player to be muted. */
+  toggleMute$(): void
+  /**Gets the detailed error message if `state$` enters `MediaState.ERROR` state.*/
+  errorMessage$(): string | undefined,
+  /**The player component, it's already handles event listeners and stuff.
+   * @example
+   * ```tsx
+   * const player = createMediaPlayer("video")
+   * // ... do something with the player ...
+   * 
+   * <player.Player$ src="video.mp4" class="my-video-style" />
+   * ```
+   * 
+   * @see {@link MediaPlayerProps}
+   */
+  Player$(props: MediaPlayerProps<T>): JSX.Element
+}
+
+/**A hook for that handles raw HTML5 `<audio>` and `<video>` 
  * media event states and a lot of black magic.
  * @param type      the type of media element, can be `"audio"` or `"video"`
- * @param listener  optional event listener to listen to some events, see {@link IMediaPlayerListener}
+ * @param listener  optional event listener to listen to some events.
+ * @returns you might need to see {@link IMediaPlayerHandler} for this.
+ * @see {@link IMediaPlayerListener} for optional event listener.
+ * @see {@link IMediaPlayerHandler} for this hook return value.
+ * @see {@link CompatibleMediaType} for element type that is compatible with this hook.
  * @see {@link MediaProgressSlider} - helper component to see the current progress of 
  * the media player and handle seeking.
- * @returns 
  */
-export function createMediaPlayer<T extends "audio" | "video">(type: T, listener?: Partial<IMediaPlayerListener>) {
+export function createMediaPlayer<T extends CompatibleMediaType>(
+  type: T, 
+  listener?: Partial<IMediaPlayerListener>
+): IMediaPlayerHandler<T> {
   const [mediaState, setMediaState] = createSignal(MediaState.LOADING)
   const [duration, setDuration] = createSignal(0)
   const [buffered, setBuffered] = createSignal(0)
   const [currentProgress, setCurrentProgress] = createSignal(0)
   const [currentVolume, setCurentVolume] = createSignal(100)
 
-  DEBUG_ASSERT(type == "audio" || type == "video", "invalid media player type:", type)
-
-  // flag to make sure that the media player does not update
-  // if we call changeCurrentTime(newTime, false /* don't update */)
-  //
-  // this is because if we have a slider and you try to drag it, the
-  // current time will be flickering between the updated time and the current progress.
-  let shouldUpdateCurrentTime = true
+  console.assert(type == "audio" || type == "video", "invalid media player type:", type)
 
   if (TOAST_DEBUG) {
     const stateMapping: Record<MediaState, string> = {
@@ -72,12 +148,19 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
     }
 
     createEffect(() => {
-      DEBUG_INFO_LABEL("media player", "state changed to:", stateMapping[mediaState()])
+      console.log("media player", "state changed to:", stateMapping[mediaState()])
     })
   }
 
   let mediaRef!: Ref<T>
   let detailErrorMessage = ""
+  // flag to make sure that the media player does not update
+  // if we call changeCurrentTime(newTime, false /* don't update */)
+  //
+  // this is because if we have a slider and you try to drag it, the
+  // current time will be flickering between the updated time and the current progress.
+  let shouldUpdateCurrentTime = true
+  
   const mediaProps: HTMLAttributes<T> = {
     preload: "metadata",
     onLoadedData() {
@@ -87,25 +170,25 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
       setMediaState(MediaState.PLAYING)
     },
     onCanPlayThrough() {
-      DEBUG_ASSERT(mediaRef, "accessing mediaRef too early!!")
+      console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
 
       if (mediaRef.paused) {
         setMediaState(MediaState.PAUSED)
       }
 
       setDuration(mediaRef.duration)
-      DEBUG_INFO_LABEL("media player", "total duraction updated, duration:", mediaRef.duration, "seconds")
+      console.log("media player", "total duraction updated, duration:", mediaRef.duration, "seconds")
     },
     onEnded() {
       listener?.onEnded$?.()
       setMediaState(MediaState.COMPLETED)
     },
     onError() {
-      DEBUG_ASSERT(mediaRef, "NullPointerException: accessing mediaRef too early!!")
-      DEBUG_ERR_LABEL("media player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
+      console.assert(mediaRef != undefined, "NullPointerException: accessing mediaRef too early!!")
+      console.error("media player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
 
       detailErrorMessage = ERROR_MESSAGE_MAPPING[mediaRef.networkState as MediaNetworkState]
-      DEBUG_ASSERT(detailErrorMessage, "could not get the detail error message for networkState", mediaRef.networkState, ", case is not being handled or invalid.")
+      console.assert(detailErrorMessage != undefined, "could not get the detail error message for networkState", mediaRef.networkState, ", case is not being handled or invalid.")
 
       setMediaState(MediaState.ERROR)
     },
@@ -115,7 +198,7 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
       if (shouldUpdateCurrentTime) {
         setCurrentProgress(currentMediaTime)
       } else {
-        DEBUG_INFO_LABEL("media player", "current time won't be updated")
+        console.log("media player", "current time won't be updated")
       }
 
       const duration = mediaRef.duration
@@ -133,29 +216,29 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
   }
 
   const pause = () => {
-    DEBUG_ASSERT(mediaRef, "accessing mediaRef too early!!")
+    console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
 
     mediaRef.pause()
     setMediaState(MediaState.PAUSED)
-    DEBUG_INFO_LABEL("media player", "paused", mediaRef.src)
+    console.log("media player", "paused", mediaRef.src)
   }
 
   const changeSource = (src: string) => {
-    DEBUG_ASSERT(mediaRef, "accessing mediaRef too early!!")
+    console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
 
     setMediaState(MediaState.LOADING)
     mediaRef.src = src
     setCurrentProgress(0)
 
-    DEBUG_INFO_LABEL("media player", "source changed:", src)
+    console.log("media player", "source changed:", src)
   }
 
   const play = () => {
-    DEBUG_ASSERT(mediaRef, "accessing mediaRef too early!!")
+    console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
 
     const isEnded = currentProgress() === duration()
     if (isEnded) {
-      DEBUG_INFO_LABEL("media player", "detected that the media has finished playing, resetting current progress back to 0")
+      console.log("media player", "detected that the media has finished playing, resetting current progress back to 0")
       setCurrentProgress(0)
     }
     mediaRef.currentTime = currentProgress()
@@ -165,9 +248,9 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
       return
     }
   
-    DEBUG_INFO_LABEL("media player", "media not ready!! waiting for 'canplay' event...")
+    console.log("media player", "media not ready!! waiting for 'canplay' event...")
     const handleCanPlay = async () => {
-      DEBUG_INFO_LABEL("media player", "GOT 'canplay' signal, attempting to play now")
+      console.log("media player", "GOT 'canplay' signal, attempting to play now")
       mediaRef.removeEventListener("canplay", handleCanPlay)
       await tryPlayingThis()
     }
@@ -178,30 +261,30 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
   const tryPlayingThis = async () => {
     try {
       await mediaRef.play()
-      DEBUG_INFO_LABEL("media player", "playing", mediaRef.src)
+      console.log("media player", "playing", mediaRef.src)
     } catch (error: any) {
       if (error.name === "AbortError") {
-        DEBUG_WARN_LABEL("media player", "play request safely aborted by a newer load request.")
+        console.warn("media player", "play request safely aborted by a newer load request.")
         return
       }
 
-      DEBUG_ERR_LABEL("media player", error)
+      console.error("media player", error)
     }
   }
 
   const changeVolume = (volume: number) => {
-    DEBUG_ASSERT(!isNaN(volume), "volume is not a number")
-    DEBUG_ASSERT(volume >= 0 && volume <= 100, "volume must not be negative and must not over 100. Your current volume is:", volume)
+    console.assert(!isNaN(volume), "volume is not a number")
+    console.assert(volume >= 0 && volume <= 100, "volume must not be negative and must not over 100. Your current volume is:", volume)
 
     mediaRef.volume = volume / 100
     setCurentVolume(volume)
 
-    DEBUG_INFO_LABEL("media player", "volume changed to:", volume)
+    console.log("media player", "volume changed to:", volume)
   }
 
   const changeCurrentTime = (time: number, update = true) => {
     if (time < 0) {
-      DEBUG_WARN_LABEL("media player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
+      console.warn("media player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
       time = 0
     }
 
@@ -209,7 +292,7 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
     shouldUpdateCurrentTime = update
     if (update) {
       mediaRef.currentTime = time
-      DEBUG_INFO_LABEL("media player", "current time changed to", time, "seconds")
+      console.log("media player", "current time changed to", time, "seconds")
     }
   }
 
@@ -218,68 +301,30 @@ export function createMediaPlayer<T extends "audio" | "video">(type: T, listener
   const toggleMute = () => {
     setCurentVolume(isMuted() ? 100 : 0)
     mediaRef.muted = isMuted()
-    DEBUG_INFO_LABEL("media player", "muted:", isMuted())
+    console.log("media player", "muted:", isMuted())
   }
 
   onCleanup(() => {
-    DEBUG_INFO_LABEL("media player", "cleaning up...")
+    console.log("media player", "cleaning up...")
     // @ts-ignore
     mediaRef = null
   })
 
   return {
-    /**The current state of the media player. All possible state can be:
-     * ```
-     * MediaState.LOADING
-     * MediaState.PLAYING
-     * MediaState.PAUSED
-     * MediaState.ERROR
-     * MediaState.COMPLETED
-     * ```
-     */
     state$: mediaState,
-    /**The total length of the current media file in seconds. */
     totalDuration$: duration,
-    /**The buffered (downloaded) **in percentage** of the media file, from `0` to `100`. */
     bufferedProgress$: buffered,
-    /**The current playback timestamp of the media file in seconds. */
     currentProgress$: currentProgress,
-    /**Changes the current playback timestamp.
-     * @param time    the new timestamp in seconds.
-     * @param update  set to `false` during slider dragging to temporarily prevent updating current media time.
-     */
     changeCurrentTime$: changeCurrentTime,
-    /**Pauses the current media player */
     pause$: pause,
-    /**Plays/Resumes media playback */
     play$: play,
-    /**Sets the media volume.
-     * @param volume A value from `0` (muted) to `100` (full volume).
-     */
     setVolume$: changeVolume,
-    /**Switches the media player source URL and resets current progress.
-     * @param src the URL of the new audio or video file.
-     */
     changeSource$: changeSource,
-    /**Gets the direct underlying HTML5 `<audio>` or `<video>` element reference. */
     ref$: () => mediaRef,
-    /**Gets the current volume level. */
     volume$: currentVolume,
-    /**Reactive boolean indicating whether the player is currently muted. */
     isMuted$: isMuted,
-    /**Toggles the media player to be muted. */
     toggleMute$: toggleMute,
-    /**Gets the detailed error message if `state$` enters `MediaState.ERROR` state.*/
     errorMessage$: () => detailErrorMessage,
-    /**The SolidJS JSX Component wrapper. Automatically handles DOM references and binding event listeners.
-     * @example
-     * ```tsx
-     * const player = createMediaPlayer("video")
-     * // ... do something with the player ...
-     * 
-     * <player.Player$ src="video.mp4" class="my-video-style" />
-     * ```
-     */
     Player$: (props: MediaPlayerProps<T>) => (
       type == "audio" ?
         // @ts-ignore
