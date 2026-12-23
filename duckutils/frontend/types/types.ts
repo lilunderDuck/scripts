@@ -67,6 +67,9 @@ export type AnyNoArgsFunction = () => any
  */
 export type AnyAsyncFunction = (...anything: any[]) => Promise<any>
 
+/**A type representing a async function with no arguments and can return any `Promise`. */
+export type AnyNoArgsAsyncFunction = (...anything: any[]) => Promise<any>
+
 /**A type representing any object. 
  * 
  * @note `Record<string, unknown>` is annoying to use since you have to check the props
