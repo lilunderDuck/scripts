@@ -67,10 +67,10 @@ interface IMediaPlayerHandler<T extends CompatibleMediaType> {
    * @default 0 // percent
    */
   bufferedProgress$: Accessor<number>
-  /**The current playback timestamp of the media file in seconds. 
+  /**The current playback timestamp of the media in seconds. 
    * @default 0 // second
    */
-  currentProgress$: Accessor<number>
+  currentDuration$: Accessor<number>
   /**Changes the current playback timestamp.
    * @param time the new timestamp in seconds.
    * @param shouldUpdateTime set to `false` during slider dragging to temporarily 
@@ -134,7 +134,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const [mediaState, setMediaState] = createSignal(MediaState.LOADING)
   const [duration, setDuration] = createSignal(0)
   const [buffered, setBuffered] = createSignal(0)
-  const [currentProgress, setCurrentProgress] = createSignal(0)
+  const [currentDuration, setCurrentDuration] = createSignal(0)
   const [currentVolume, setCurentVolume] = createSignal(100)
 
   console.assert(type == "audio" || type == "video", "invalid media player type:", type)
@@ -197,7 +197,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       const currentMediaTime = mediaRef.currentTime
 
       if (shouldUpdateCurrentTime) {
-        setCurrentProgress(currentMediaTime)
+        setCurrentDuration(currentMediaTime)
       } else {
         console.log("media player", "current time won't be updated")
       }
@@ -229,7 +229,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     setMediaState(MediaState.LOADING)
     mediaRef.src = src
-    setCurrentProgress(0)
+    setCurrentDuration(0)
 
     console.log("media player", "source changed:", src)
   }
@@ -237,12 +237,12 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const play = () => {
     console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
 
-    const isEnded = currentProgress() === duration()
+    const isEnded = currentDuration() === duration()
     if (isEnded) {
       console.log("media player", "detected that the media has finished playing, resetting current progress back to 0")
-      setCurrentProgress(0)
+      setCurrentDuration(0)
     }
-    mediaRef.currentTime = currentProgress()
+    mediaRef.currentTime = currentDuration()
 
     if (mediaRef.readyState >= 3) {
       tryPlayingThis()
@@ -289,7 +289,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       time = 0
     }
 
-    setCurrentProgress(time)
+    setCurrentDuration(time)
     shouldUpdateCurrentTime = update
     if (update) {
       mediaRef.currentTime = time
@@ -315,7 +315,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     state$: mediaState,
     totalDuration$: duration,
     bufferedProgress$: buffered,
-    currentProgress$: currentProgress,
+    currentDuration$: currentDuration,
     changeCurrentTime$: changeCurrentTime,
     pause$: pause,
     play$: play,

@@ -1,5 +1,5 @@
 import { type ParentProps } from "solid-js"
-import { TbFillZoomCancel, TbFillZoomIn, TbFillZoomOut } from 'solid-icons/tb'
+import { TbZoomCancel, TbZoomIn, TbZoomOut } from 'solid-icons/tb'
 // ...
 import { css } from "molcss"
 // ...
@@ -26,19 +26,19 @@ const buttonRow__scaleText = css`
   text-align: center;
 `
 
-export function ZoomButtonRow(props: ParentProps) {
+export function ZoomButtonRow(props: ParentProps<{ disabled$?: boolean, class$?: string }>) {
   const { unzoom$, zoom$, reset$, zoomScale$ } = useZoomAndPanContext()
 
   return (
-    <div class={buttonRow__root}>
+    <div class={`${buttonRow__root} ${props.class$ ?? ""}`}>
       <Tooltip label$="Reset to default zoom">
         <Button 
           size$={ButtonSize.ICON_LARGE} 
           variant$={ButtonVariant.NO_BACKGROUND} 
           onClick={reset$} 
-          disabled={zoomScale$() === 1}
+          disabled={props.disabled$ || zoomScale$() === 1}
         >
-          <TbFillZoomCancel size={16} />
+          <TbZoomCancel size={16} />
         </Button>
       </Tooltip>
       <Tooltip label$="Zoom out">
@@ -46,9 +46,9 @@ export function ZoomButtonRow(props: ParentProps) {
           size$={ButtonSize.ICON_LARGE} 
           variant$={ButtonVariant.NO_BACKGROUND} 
           onClick={unzoom$} 
-          disabled={zoomScale$() === 0}
+          disabled={props.disabled$ || zoomScale$() === 0}
         >
-          <TbFillZoomOut size={16} />
+          <TbZoomOut size={16} />
         </Button>
       </Tooltip>
       <Tooltip label$="Zoom in">
@@ -56,8 +56,9 @@ export function ZoomButtonRow(props: ParentProps) {
           size$={ButtonSize.ICON_LARGE} 
           variant$={ButtonVariant.NO_BACKGROUND} 
           onClick={zoom$}
+          disabled={props.disabled$}
         >
-          <TbFillZoomIn size={16} />
+          <TbZoomIn size={16} />
         </Button>
       </Tooltip>
       <span class={buttonRow__scaleText}>

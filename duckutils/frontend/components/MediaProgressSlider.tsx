@@ -46,6 +46,7 @@ interface IMediaProgressSlider {
   player$: MediaPlayer<"video" | "audio">
   /**Prevents the slider from being dragged or not by setting this prop here */
   disabled?: boolean
+  class$?: string
 }
 
 /**A component that renders the current progress of a video/audio and handles seeking. 
@@ -66,7 +67,7 @@ interface IMediaProgressSlider {
  * @returns 
  */
 export function MediaProgressSlider(props: IMediaProgressSlider) {
-  const [, itsProps] = splitProps(props, ["player$"])
+  const [, itsProps] = splitProps(props, ["player$", "class$"])
   const [isDragging, setIsDragging] = createSignal(false)
   const [dragProgress, setDragProgress] = createSignal(0)
 
@@ -94,7 +95,7 @@ export function MediaProgressSlider(props: IMediaProgressSlider) {
   }
   
   const getCurrentProgress = () => {
-    return isDragging() ? dragProgress() : getCurrentProgressPercentage(props.player$.currentProgress$(), props.player$.totalDuration$())
+    return isDragging() ? dragProgress() : getCurrentProgressPercentage(props.player$.currentDuration$(), props.player$.totalDuration$())
   }
 
   // Hover Event Handler
@@ -123,7 +124,7 @@ export function MediaProgressSlider(props: IMediaProgressSlider) {
     <div 
       id="progressSlider"
       style={`--slider-progress:${getCurrentProgress()}%;--hover-left-px:${hoverLeftPx()}px`} 
-      class={slider}
+      class={`${slider} ${props.class$ ?? ""}`}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
