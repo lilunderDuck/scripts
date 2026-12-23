@@ -12,8 +12,8 @@ export interface IBaseInputProps<T extends any> {
   label?: string
   /**Placeholder text for the input. */
   placeholder?: string
-  /**Display the scary red-text error for this input. */
-  error?: string
   /**Whenever you want to require someone to must put something into this input. */
   required?: boolean
+  /**Display the scary red-text error for this input. */
+  error$?: [string, ...string[]] | null
 }

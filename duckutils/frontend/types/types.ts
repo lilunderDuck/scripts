@@ -46,7 +46,8 @@ export type EventType<
   >[0];
 // ...
 
-/**Representing a reference to a DOM element 
+/**Representing a reference to a DOM element, short-hand for
+ * typing `HTML[ElementName]Element`.
  * @template ElementName the html element name, example: `'div'` 
  */
 export type Ref<ElementName extends HTMLTags> = HTMLElementTagNameMap[ElementName]
