@@ -1,9 +1,37 @@
-export function startHeartbeat(port: number, onAlive: () => void, onDead: () => void) {
-  const EMPTY_PAYLOAD = new Blob([], { type: 'application/octet-stream' });
-  
+/**Start the app heartbeat, the function name is obvious to you, isn't it?
+ * 
+ * Nerdy explaination below:
+ * 
+ * ---
+ * 
+ * Since the app is literally a browser tab and a go server, it needs to know 
+ * when the browser tab is closed.
+ * 
+ * Simply, it does so by spamming the backend server in a 3-second interval, 
+ * then the backend can detect that the browser tab is alive. 
+ * Otherwise, if you close the tab, the backend will clean itself (\*).
+ * 
+ * (\*) Actually, the backend side will wait a few more second to make sure you close the tab.
+ * 
+ * @note **Implementation note**: the code for this function doesn't use `setInterval()`.
+ * 
+ * Normally, `setInterval()` works, but then you go to another tab,
+ * the browser do a lot of weird tricks to optimize memory usage, and that causes 
+ * `setInterval()` to not... interval-ing,
+ * and you know what happens if we don't yell to the server.
+ * 
+ * To prevent that, we can deploy a `Worker` to do some background task for us,
+ * it seems like the broswer don't do the weird tricks inside a `Worker`
+ * @param onAlive callback function when the server is alive.
+ * @param onDead callback function when it cannot ping the backend side.
+ * @returns *absolutely nothing*
+ */
+export function startHeartbeat(onAlive: () => void, onDead: () => void) {
+  const EMPTY_PAYLOAD = new Blob([], { type: 'application/octet-stream' })
+
   const heartbeat = async() => {
     try {
-      await fetch(`http://localhost:${port}/keep_pinging_me`, {
+      await fetch(`http://localhost:${TOAST_BACKEND_PORT}/keep_pinging_me`, {
         method: "POST",
         body: EMPTY_PAYLOAD, // heartbeat requires 0-byte and 1 cable signal to send
         keepalive: true
@@ -15,19 +43,8 @@ export function startHeartbeat(port: number, onAlive: () => void, onDead: () => 
     }
   }
 
-  // Erm akshually, this is just a fancy way of yelling to the 
-  // server in (roughly) 3-second interval.
-  // 
-  // Normally, setInterval() works, but then you go to another tab,
-  // the browser do a lot of weird tricks to optimize stuff, and that weird
-  // trick somehow causes setInterval() to not... interval-ing,
-  // and you know what happens if we don't yell to the server.
-  // 
-  // To prevent that, we can deploy some Worker to do some background task for us,
-  // it seems like the broswer don't do the weird tricks inside a Worker
-  const MESSAGE_FOR_MAIN_THREAD = "[...] ThreadedAnvilChunkStorage is a file storage format. It brings a list of changes and improvements over from the previous file format."
   const workerUrl = URL.createObjectURL(new Blob(
-    [`setInterval(()=>postMessage("${MESSAGE_FOR_MAIN_THREAD}"),3000)`], 
+    [`setInterval(()=>postMessage(0),3000)`], 
     { type: 'application/javascript' }
   ))
 
@@ -35,7 +52,7 @@ export function startHeartbeat(port: number, onAlive: () => void, onDead: () => 
   // try going to the "memory" tab and check what you have.
   // also, it does not show in deverlopment mode :)
   const worker = new Worker(workerUrl, {
-    name: "keep the server alive or else the server will detonate (with the power of a small nuclear device)" 
+    name: "I am alive please server don't detonate with the power of a small nuclear device" 
   })
 
   heartbeat()

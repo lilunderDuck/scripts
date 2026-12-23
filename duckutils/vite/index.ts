@@ -7,7 +7,7 @@ import solidPlugin from 'vite-plugin-solid'
 import { macroPlugin } from "./macros/main"
 import { httpDebugLogPlugin } from "./http-debug-log"
 
-export function config({ command }: ConfigEnv, basePath: string): UserConfig {
+export function config({ command }: ConfigEnv, basePath: string, backendPort: number): UserConfig {
   const isDevMode = command !== "build"
 
   const esbuildOptions = isDevMode ? {} : {
@@ -30,7 +30,8 @@ export function config({ command }: ConfigEnv, basePath: string): UserConfig {
     esbuild: {
       ...esbuildOptions,
       define: {
-        TOAST_DEBUG: `${isDevMode}`
+        TOAST_DEBUG: `${isDevMode}`,
+        TOAST_BACKEND_PORT: `${backendPort}`
       }
     },
     publicDir: "./public",

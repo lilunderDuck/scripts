@@ -1,3 +1,5 @@
+import { type config } from "../vite/index"
+
 declare global {
   /**A flag if the app is running on deverlopment/debug mode or not, if you don't like
    * to type `import.meta.env.DEV` everytime.
@@ -14,6 +16,15 @@ declare global {
    * ```
    */
   const TOAST_DEBUG: boolean
+
+  /**The backend port. Really, nothing more.
+   * 
+   * This constants is used to resolving the backend server url. The url is then being used
+   * for heartbeat and "calling" backend functions.
+   * @see {@link config()}
+   * @see {@link }
+   */
+  const TOAST_BACKEND_PORT: number
 }
 
 export {}
