@@ -224,11 +224,11 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     console.log("media player", "paused", mediaRef.src)
   }
 
-  const changeSource = (src: string) => {
+  const changeSource = (src?: string) => {
     console.assert(mediaRef != undefined, "accessing mediaRef too early!!")
-
+    
     setMediaState(MediaState.LOADING)
-    mediaRef.src = src
+    mediaRef.src = src ?? mediaRef.src
     setCurrentDuration(0)
 
     console.log("media player", "source changed:", src)
