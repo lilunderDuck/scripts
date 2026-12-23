@@ -6,6 +6,7 @@ export * from "./Button"
 export * from "./Label"
 export * from "./Flex"
 export * from "./MediaProgressSlider"
+export * from "./PlaceholderView"
 // ...
 export * from "./input"
 export * from "./loader"
