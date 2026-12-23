@@ -75,7 +75,7 @@ export function NumberInput(props: INumberInputProps) {
           onInput={(inputEvent) => {
             const currentValue = parseFloat(inputEvent.currentTarget.value)
             setShouldDisableCloseButton(isNaN(currentValue))
-            props.onChange?.(inputEvent)
+            props.onInput?.(inputEvent)
           }}
           class={input__input}
           type="number"
