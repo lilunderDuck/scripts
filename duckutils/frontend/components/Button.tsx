@@ -94,7 +94,8 @@ const BUTTON_SIZE_MAPPING: Record<ButtonSize, string> = {
     padding-block: 5px;
   `,
   [ButtonSize.ICON_LARGE]: css`
-    /*  */
+    padding-inline: 0.475rem;
+    padding-block: 0.475rem;
   `
 }
 
