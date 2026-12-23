@@ -87,8 +87,9 @@ interface IMediaPlayerHandler<T extends CompatibleMediaType> {
   setVolume$(volume: number): void
   /**Switches the media player source URL and resets current progress.
    * @param src the URL of the new audio or video file.
+   * @note calling `changeSource$()` again will reload the current existing audio/video. 
    */
-  changeSource$(src: string): void
+  changeSource$(src?: string): void
   /**Gets the direct underlying HTML5 `<audio>` or `<video>` element reference. */
   ref$(): Ref<T>,
   /**Gets the current volume level. 
