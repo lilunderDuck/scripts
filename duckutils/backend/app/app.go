@@ -52,6 +52,9 @@ func (this *BrowserApp) Start(port string) {
 	registerFileDialogFn(this.browserWindowHandle)
 	registerStorageFn(this.DataFolderPath)
 
-	OpenBrowser(200, fmt.Sprintf("http://localhost%s", port))
+	if !debug.IS_ENABLED {
+		OpenBrowser(200, fmt.Sprintf("http://localhost%s", port))
+	}
+
 	carriage.StartServer(serverInstance)
 }

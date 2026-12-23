@@ -11,7 +11,7 @@ type storageSetParam struct {
 }
 
 func registerStorageFn(dataPath string) {
-	appStorage := simpledb.New(dataPath)
+	appStorage := simpledb.New(dataPath + "/storage.db")
 
 	carriage.String2String("storageGet", func(key string) (string, error) {
 		value, ok := appStorage.GetString(key)
