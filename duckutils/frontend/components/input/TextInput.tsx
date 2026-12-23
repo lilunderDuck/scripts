@@ -40,12 +40,9 @@ interface ITextInputProps extends IBaseInputProps<string> {
  * @see {@link ITextInputProps} for this component options.
  */
 export function TextInput(props: ITextInputProps) {
-  const [, inputProps] = splitProps(props, ['label', 'error', 'multiline$'])
+  const [, inputProps] = splitProps(props, ['label', 'error$', 'multiline$'])
 
   const INPUT_ID = `i_${Math.floor(Math.random() * 100)}`
-
-  const inputHandler = (inputEvent: InputEvent) => {
-  }
 
   return (
     <section class={input__inputSection}>
@@ -62,7 +59,6 @@ export function TextInput(props: ITextInputProps) {
           spellcheck={false}
           autocomplete="off"
           id={INPUT_ID}
-          onInput={inputHandler}
         />
       }>
         <textarea
@@ -70,10 +66,9 @@ export function TextInput(props: ITextInputProps) {
           spellcheck={false}
           class={`${input__input}`}
           id={INPUT_ID}
-          onInput={inputHandler}
         />
       </Show>
-      {props.error && <span class={input__inputErrorText}>{props.error}</span>}
+      {props.error$ && <span class={input__inputErrorText}>{props.error$}</span>}
     </section>
   )
 }

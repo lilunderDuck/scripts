@@ -3,7 +3,7 @@ import * as v from 'valibot'
 export function withNonEmptyString(messageIfFailed?: string) {
   return v.pipe(
     v.string("Must be a string"), 
-    v.minLength(1, messageIfFailed)
+    v.nonEmpty(messageIfFailed)
   )
 }
 

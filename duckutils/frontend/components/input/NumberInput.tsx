@@ -1,14 +1,15 @@
 import { css } from "molcss"
-import { Show, splitProps } from "solid-js"
+import { createSignal, Show, splitProps } from "solid-js"
 import { BsX } from "solid-icons/bs"
 // ...
 import { Label } from "../Label"
 import { Button, ButtonVariant } from "../Button"
-import type { IBaseInputProps } from "./types"
+import type { FieldElementProps, IBaseInputProps } from "./types"
 import type { Ref } from "../../types"
 
 const input__inputSection = css`
   padding-bottom: 10px;
+  user-select: none;
 `
 
 const input__inputWrap = css`
@@ -35,7 +36,7 @@ const input__inputLabel = css`
   user-select: none;
 `
 
-interface INumberInputProps extends IBaseInputProps<number> {
+interface INumberInputProps extends IBaseInputProps<number>, FieldElementProps<"input"> {
   min?: number
   max?: number
 }
@@ -47,10 +48,19 @@ interface INumberInputProps extends IBaseInputProps<number> {
  * @see {@link INumberInputProps}
  */
 export function NumberInput(props: INumberInputProps) {
-  const [, inputProps] = splitProps(props, ['label']);
+  const [, inputProps] = splitProps(props, ['label'])
+
+  const [shouldDisableCloseButton, setShouldDisableCloseButton] = createSignal(props.value === undefined)
 
   const INPUT_ID = `i_${Math.floor(Math.random() * 100)}`
   let inputRef!: Ref<"input">
+
+  const makeSureToGetInputRef = (ref: Ref<"input">) => {
+    if (props.ref) {
+      props.ref(ref)
+    }
+    inputRef = ref
+  }
 
   return (
     <section class={input__inputSection}>
@@ -62,17 +72,21 @@ export function NumberInput(props: INumberInputProps) {
       <div class={input__inputWrap}>
         <input
           {...inputProps}
-          class={`${input__input}`}
+          onInput={(inputEvent) => {
+            const currentValue = parseFloat(inputEvent.currentTarget.value)
+            setShouldDisableCloseButton(isNaN(currentValue))
+            props.onChange?.(inputEvent)
+          }}
+          class={input__input}
           type="number"
           spellcheck={false}
           autocomplete="off"
           id={INPUT_ID}
-          ref={inputRef}
+          ref={makeSureToGetInputRef}
         />
-        <Button disabled={props.value === undefined} variant$={ButtonVariant.DANGER} onClick={() => {
-          // @ts-ignore - onChange with undefined
-          props.onChange$?.(undefined)
+        <Button disabled={shouldDisableCloseButton()} variant$={ButtonVariant.DANGER} onClick={() => {
           inputRef.value = ""
+          setShouldDisableCloseButton(true)
         }}>
           <BsX />
           Clear
