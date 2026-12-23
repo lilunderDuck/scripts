@@ -11,10 +11,11 @@ interface IZoomAndPanContext {
   _setImageYPos$: Setter<number>
 }
 
+export const DEFAULT_ZOOM = 1
+
 const Context = createContext<IZoomAndPanContext>()
 
 export function ZoomAndPanProvider(props: ParentProps) {
-  const DEFAULT_ZOOM = 1
   const [scale, setScale] = createSignal(DEFAULT_ZOOM)
 
   const [imageXPos, setImageXPos] = createSignal(0)

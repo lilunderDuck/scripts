@@ -1,11 +1,9 @@
-import type { ParentProps } from "solid-js"
+import { createEffect, type ParentProps } from "solid-js"
 // ...
 import __style from "./ZoomDisplay.module.css"
 import { css } from "molcss"
 // ...
-import type { Ref } from "~/utils"
-// ...
-import { useZoomAndPanContext } from "./ZoomAndPanProvider"
+import { DEFAULT_ZOOM, useZoomAndPanContext } from "./ZoomAndPanProvider"
 
 const zoomDisplay = css`
   width: 100%;
@@ -42,19 +40,15 @@ export function ZoomDisplay(props: ParentProps) {
 
   // Adapted from https://www.w3schools.com/howto/howto_js_draggable.asp
   // slightly modified from https://gist.github.com/stephanbogner/75de4e84687ae6065fb0a4d81917543e
-  let targetElement!: Ref<"div">
-  let draggableRef!: Ref<"div">
-  let imgRef!: Ref<"img">
+  let containerRef!: HTMLDivElement
+  let draggableRef!: HTMLDivElement
+  let imgRef!: HTMLImageElement
 
   let dragStartMouseX = 0, dragStartMouseY = 0, diffX = 0, diffY = 0, positionX = 0, positionY = 0
+  let clampedXImgPos = 0
+  let clampedYImgPos = 0
   const dragStart = (e: MouseEvent) => {
     if (zoomScale$() <= 1) {
-      dragStartMouseX = 0
-      dragStartMouseY = 0
-      diffX = 0
-      diffY = 0
-      positionX = 0
-      positionY = 0
       return // don't do the dragging stuff
     }
 
@@ -64,6 +58,8 @@ export function ZoomDisplay(props: ParentProps) {
     dragStartMouseY = e.clientY
     listenOnMouseDrag()
   }
+
+  const IMAGE_SCALE_MAX_THRESHOLD = 1.5
 
   const dragMove = (e: MouseEvent) => {
     e.preventDefault()
@@ -76,36 +72,37 @@ export function ZoomDisplay(props: ParentProps) {
     
     let newX = positionX - diffX
     let newY = positionY - diffY
+    
+    const scaledWidth = imgRef.offsetWidth * IMAGE_SCALE_MAX_THRESHOLD
+    const scaledHeight = imgRef.offsetHeight * IMAGE_SCALE_MAX_THRESHOLD
+    const maxOffsetX = Math.max(0, (scaledWidth - draggableRef.clientWidth) / 2)
+    const maxOffsetY = Math.max(0, (scaledHeight - draggableRef.clientHeight))
 
-    // const elementWidth = imgRef.offsetWidth, elementHeight = imgRef.offsetHeight
+    const clampedX = Math.min(Math.max(newX, -maxOffsetX), maxOffsetX)
+    const clampedY = Math.min(Math.max(newY, -maxOffsetY), maxOffsetY)
 
-    // // complex image bound checking stuff to make sure the image 
-    // // is not being dragged out of the page
-    // // 
-    // // note: this bound check is not really complete
-    // if (newX > elementWidth / 2 || newX < elementWidth / 2 * -1) {
-    //   return setImagePosition(prev => ({
-    //     ...prev,
-    //     y: newY
-    //   }))
-    // }
+    if (clampedX === maxOffsetX) {
+      console.log("offset x reached max:", maxOffsetX)
+    }
 
-    // if (newY > elementHeight / 2 || newY < elementHeight / 2 * -1) {
-    //   return setImagePosition(prev => ({
-    //     ...prev,
-    //     x: newX
-    //   }))
-    // }
+    clampedXImgPos = clampedX
+    clampedYImgPos = clampedY
 
-    _setImageXPos$(newX)
-    _setImageYPos$(newY)
+    _setImageXPos$(clampedX)
+    _setImageYPos$(clampedY)
   }
 
   const dragStop = () => {
-    positionX -= diffX
-    positionY -= diffY
+    positionX = clampedXImgPos
+    positionY = clampedYImgPos
     cleanUpOnMouseReleases()
   }
+
+  createEffect(() => {
+    if (zoomScale$() === DEFAULT_ZOOM) {
+      dragStartMouseX = dragStartMouseY = diffX = diffY = positionX = positionY = 0
+    }
+  })
 
   const listenOnMouseDrag = () => {
     document.onmouseup = dragStop
@@ -121,7 +118,7 @@ export function ZoomDisplay(props: ParentProps) {
     <div 
       class={zoomDisplay} 
       onMouseDown={dragStart}
-      ref={targetElement}
+      ref={containerRef}
     >
       <div
         class={zoomDisplay__contentWrap}
