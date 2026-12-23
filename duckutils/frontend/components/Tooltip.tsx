@@ -1,13 +1,14 @@
 import { Anchor, Arrow, Content, Portal, Root, type RootProps, Trigger } from "@corvu/tooltip"
-import { css } from "molcss"
 import { type ParentProps, type JSX, Show } from "solid-js"
+// ...
+import { css } from "molcss"
+import "./Tooltip.css"
 
 const tooltip__content = css`
-  background-color: var(--crust);
+  background-color: var(--surface0);
   padding-inline: 10px;
   padding-block: 5px;
   max-width: 30rem;
-  border: 3px solid var(--tooltip-outline-color);
   user-select: none;
 `
 
@@ -35,9 +36,9 @@ export function Tooltip(props: ParentProps<ITooltipProps>) {
           </Trigger>
         </Anchor>
         <Portal>
-          <Content class={tooltip__content} style={`--tooltip-outline-color:${props.outlineColor$ ?? "var(--surface2)"}`}>
+          <Content class={`${tooltip__content} tooltip__content`}>
             {props.label$}
-            <Arrow class={css`color: var(--tooltip-outline-color); `} />
+            <Arrow class={`${css`color: var(--surface0);`} tooltip__arrow`} />
           </Content>
         </Portal>
       </Root>
