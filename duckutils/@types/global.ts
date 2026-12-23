@@ -1,4 +1,5 @@
 import { type config } from "../vite/index"
+import { type startHeartbeat } from "../frontend/api"
 
 declare global {
   /**A flag if the app is running on deverlopment/debug mode or not, if you don't like
@@ -21,8 +22,8 @@ declare global {
    * 
    * This constants is used to resolving the backend server url. The url is then being used
    * for heartbeat and "calling" backend functions.
-   * @see {@link config()}
-   * @see {@link }
+   * @see {@link config} for how to set the port.
+   * @see {@link startHeartbeat} for the heartbeat explaination.
    */
   const TOAST_BACKEND_PORT: number
 }

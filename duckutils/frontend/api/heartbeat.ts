@@ -1,3 +1,5 @@
+import { BACKEND_URL } from "./route"
+
 /**Start the app heartbeat, the function name is obvious to you, isn't it?
  * 
  * Nerdy explaination below:
@@ -31,7 +33,7 @@ export function startHeartbeat(onAlive: () => void, onDead: () => void) {
 
   const heartbeat = async() => {
     try {
-      await fetch(`http://localhost:${TOAST_BACKEND_PORT}/keep_pinging_me`, {
+      await fetch(`${BACKEND_URL}/keep_pinging_me`, {
         method: "POST",
         body: EMPTY_PAYLOAD, // heartbeat requires 0-byte and 1 cable signal to send
         keepalive: true

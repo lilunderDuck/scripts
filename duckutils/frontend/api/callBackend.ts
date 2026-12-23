@@ -1,70 +1,77 @@
-const FN_ROUTE = "http://localhost:34542/teleporter/"
+import { AnyObject } from "../types"
+import { BACKEND_FN_ROUTE } from "./route"
 
-export function register<In, Out>(name: string) {
-  if (import.meta.env.DEV) {
-    console.log("api", "REGISTERING duck_fn:" + name)
-  }
-  return async(incomingData: In): Promise<Out> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(FN_ROUTE + name, {
-      method: "POST",
-      body: JSON.stringify(incomingData)
-    })
-    if (import.meta.env.DEV) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
-    return response.json() as Out
-  } 
-}
+export function json2json<In extends AnyObject, Out extends AnyObject>(name: string) {
+  console.log("api", "REGISTERING duck_fn:" + name)
 
-export function registerProducer<Out>(name: string) {
-  if (import.meta.env.DEV) {
-    console.log("api", "REGISTERING duck_fn:" + name)
-  }
-  return async(): Promise<Out> => {
+  return async (incomingData: In): Promise<Out> => {
     console.log("api", "dispatch:", name)
-    const response = await fetch(FN_ROUTE + name, { method: "POST" })
-    if (import.meta.env.DEV) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
-    return response.json() as Out
-  } 
-}
-
-export function registerConsumer<In>(name: string) {
-  if (import.meta.env.DEV) {
-    console.log("api", "REGISTERING duck_fn:" + name)
-  }
-  return async(incomingData: In): Promise<void> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(FN_ROUTE + name, {
+    const response = await fetch(BACKEND_FN_ROUTE + name, {
       method: "POST",
       body: JSON.stringify(incomingData)
     })
 
-    if (import.meta.env.DEV) {
+    if (TOAST_DEBUG) {
       if (response.status >= 400) {
         throw new Error(await response.text())
       }
     }
-  } 
+
+    return response.json() as Promise<Out>
+  }
 }
 
-export function registerAction(name: string) {
-  if (import.meta.env.DEV) {
+export function none2json<Out extends AnyObject>(name: string) {
+  console.log("api", "REGISTERING duck_fn:" + name)
+
+  return async (): Promise<Out> => {
+    console.log("api", "dispatch:", name)
+    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
+
+    if (TOAST_DEBUG) {
+      if (response.status >= 400) {
+        throw new Error(await response.text())
+      }
+    }
+
+    return response.json() as Promise<Out>
+  }
+}
+
+export function json2none<In extends AnyObject>(name: string) {
+  if (TOAST_DEBUG) {
+    console.log("api", "REGISTERING duck_fn:" + name)
+  }
+
+  return async (incomingData: In): Promise<void> => {
+    console.log("api", "dispatch:", name)
+    const response = await fetch(BACKEND_FN_ROUTE + name, {
+      method: "POST",
+      body: JSON.stringify(incomingData)
+    })
+
+    if (TOAST_DEBUG) {
+      if (response.status >= 400) {
+        throw new Error(await response.text())
+      }
+    }
+  }
+}
+
+// can't use "void" as the function name, have to append "Fn" into the name
+export function voidFn(name: string) {
+  if (TOAST_DEBUG) {
     console.log("REGISTERING duck_fn:" + name)
   }
-  return async(): Promise<void> => {
+
+  return async (): Promise<void> => {
     console.log("api", "dispatch:", name)
-    const response = await fetch(FN_ROUTE + name, { method: "POST" })
-    if (import.meta.env.DEV) {
+    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
+    
+    if (TOAST_DEBUG) {
       if (response.status >= 400) {
         throw new Error(await response.text())
       }
     }
-  } 
+  }
 }
