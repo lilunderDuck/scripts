@@ -1,4 +1,4 @@
-import { Accessor, createEffect, createSignal, JSX, onCleanup } from "solid-js"
+import { Accessor, createEffect, createSignal, JSX, onCleanup, onMount } from "solid-js"
 // ...
 import type { HTMLAttributes, Ref } from "../types"
 import { type MediaProgressSlider } from "../components" // docs only
@@ -73,10 +73,10 @@ interface IMediaPlayerHandler<T extends CompatibleMediaType> {
   currentDuration$: Accessor<number>
   /**Changes the current playback timestamp.
    * @param time the new timestamp in seconds.
-   * @param shouldUpdateTime set to `false` during slider dragging to temporarily 
-   * prevent updating current media time.
+   * @param shouldUpdateTime optional. Set to `false` during slider dragging to temporarily 
+   * prevent updating current media time. Default is `true`.
    */
-  changeCurrentTime$(time: number, shouldUpdateTime: boolean): void
+  changeCurrentTime$(time: number, shouldUpdateTime?: boolean): void
   /**Pauses the current media player */
   pause$(): void
   /**Plays/Resumes media playback */
@@ -292,7 +292,8 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     setCurrentDuration(time)
     shouldUpdateCurrentTime = update
-    if (update) {
+    // patch: in case I want to change the current time very early
+    if (update && mediaRef) {
       mediaRef.currentTime = time
       debugInfoLabel("player", "current time changed to", time, "seconds")
     }
