@@ -44,7 +44,7 @@ function printRequest(input, request, sendRequestIndicator, ...others) {
   )
 }
 
-// monke patching begin here, all black magic will apply after this section
+// monke patching begin here, all black magic will be applied after this section
 
 window.fetch = async(input, request) => {
   printRequest(input, request, true)
