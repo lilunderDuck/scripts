@@ -2,6 +2,7 @@
   "name": "const_config",
   "private": true,
   "devDependencies": {
+    "@rollup/plugin-strip": "^3.1.0",
     "@types/bun": "latest",
     "vite-plugin-solid": "^2.11.17"
   },

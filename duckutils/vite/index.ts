@@ -5,7 +5,7 @@ import molcssPlugin from "molcss/vite-plugin"
 import solidPlugin from 'vite-plugin-solid'
 // ...
 import { macroPlugin } from "./macros/main"
-import { httpDebugLogPlugin } from "./http-debug-log"
+import { debugLogPlugin } from "./debug"
 
 export function config({ command }: ConfigEnv, basePath: string, backendPort: number): UserConfig {
   const isDevMode = command !== "build"
@@ -21,7 +21,7 @@ export function config({ command }: ConfigEnv, basePath: string, backendPort: nu
         content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/**/*.{js,jsx,ts,tsx}'],
       }),
       macroPlugin('./duckutils/macro.d.ts', isDevMode),
-      httpDebugLogPlugin()
+      debugLogPlugin(isDevMode)
     ],
     build: {
       target: 'esnext',

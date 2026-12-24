@@ -26,6 +26,31 @@ declare global {
    * @see {@link startHeartbeat} for the heartbeat explaination.
    */
   const TOAST_BACKEND_PORT: number
+
+  /**Print a fancier version of `console.log()`
+   * @note all `debugInfo()` calls will be completely stripped during build time. 
+   * @param anything anything honestly, just like `console.log()`
+   * @returns *nothing*
+   */
+  function debugInfo(...anything: any[]): void
+
+  /**Print a fancier version of `console.warn()`
+   * @note all `debugWarn()` calls will be completely stripped during build time. 
+   * @param anything anything honestly, just like `console.warn()`
+   * @returns *nothing*
+   */
+  function debugWarn(...anything: any[]): void
+
+  /**Print a fancier version of `console.error()`
+   * @note all `debugError()` calls will be completely stripped during build time. 
+   * @param anything anything honestly, just like `console.error()`
+   * @returns *nothing*
+   */
+  function debugError(...anything: any[]): void
+
+  function debugInfoLabel(label: string, ...anything: any[]): void
+  function debugWarnLabel(label: string, ...anything: any[]): void
+  function debugErrorLabel(label: string, ...anything: any[]): void
 }
 
 export {}
