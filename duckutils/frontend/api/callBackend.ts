@@ -1,134 +1,80 @@
 import { AnyObject } from "../types"
 import { BACKEND_FN_ROUTE } from "./route"
 
-export function json2json<In extends AnyObject, Out extends AnyObject>(name: string) {
-  console.log("api", "REGISTERING duck_fn:" + name)
+async function apiCall(name: string, incomingData: any) {
+  console.log("api", "dispatch:", name)
+  const response = await fetch(BACKEND_FN_ROUTE + name, {
+    method: "POST",
+    body: typeof incomingData === "string" ? incomingData : JSON.stringify(incomingData)
+  })
 
-  return async (incomingData: In): Promise<Out> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, {
-      method: "POST",
-      body: JSON.stringify(incomingData)
-    })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
+  if (TOAST_DEBUG) {
+    if (response.status >= 400) {
+      throw new Error(await response.text())
     }
+  }
 
+  return response
+}
+
+async function apiCallEmpty(name: string) {
+  console.log("api", "dispatch:", name)
+  const response = await fetch(BACKEND_FN_ROUTE + name, {
+    method: "POST"
+  })
+
+  if (TOAST_DEBUG) {
+    if (response.status >= 400) {
+      throw new Error(await response.text())
+    }
+  }
+
+  return response
+}
+
+export function json2json<In extends AnyObject, Out extends AnyObject>(name: string) {
+  return async (incomingData: In): Promise<Out> => {
+    const response = await apiCall(name, incomingData)
     return response.json() as Promise<Out>
   }
 }
 
 export function none2json<Out extends AnyObject>(name: string) {
-  console.log("api", "REGISTERING duck_fn:" + name)
-
   return async (): Promise<Out> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
-
+    const response = await apiCallEmpty(name)
     return response.json() as Promise<Out>
   }
 }
 
 export function json2none<In extends AnyObject>(name: string) {
-  if (TOAST_DEBUG) {
-    console.log("api", "REGISTERING duck_fn:" + name)
-  }
-
   return async (incomingData: In): Promise<void> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, {
-      method: "POST",
-      body: JSON.stringify(incomingData)
-    })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
+    await apiCall(name, incomingData)
   }
 }
 
 // can't use "void" as the function name, have to append "Fn" into the name
 export function voidFn(name: string) {
-  if (TOAST_DEBUG) {
-    console.log("REGISTERING duck_fn:" + name)
-  }
-
   return async (): Promise<void> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
-    
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
+    await apiCallEmpty(name)
   }
 }
 
 export function none2string(name: string) {
-  console.log("api", "REGISTERING duck_fn:" + name)
-
   return async (): Promise<string> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, { method: "POST" })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
-
-    return response.json() as Promise<string>
+    const response = await apiCallEmpty(name)
+    return response.text() as Promise<string>
   }
 }
 
 export function string2none(name: string) {
-  if (TOAST_DEBUG) {
-    console.log("api", "REGISTERING duck_fn:" + name)
-  }
-
   return async (incomingData: string): Promise<void> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, {
-      method: "POST",
-      body: JSON.stringify(incomingData)
-    })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
+    await apiCall(name, incomingData)
   }
 }
 
 export function string2string(name: string) {
-  console.log("api", "REGISTERING duck_fn:" + name)
-
   return async (incomingData: string): Promise<string> => {
-    console.log("api", "dispatch:", name)
-    const response = await fetch(BACKEND_FN_ROUTE + name, {
-      method: "POST",
-      body: JSON.stringify(incomingData)
-    })
-
-    if (TOAST_DEBUG) {
-      if (response.status >= 400) {
-        throw new Error(await response.text())
-      }
-    }
-
-    return response.json() as Promise<string>
+    const response = await apiCall(name, incomingData)
+    return response.text() as Promise<string>
   }
 }

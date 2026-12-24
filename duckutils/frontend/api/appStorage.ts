@@ -4,6 +4,9 @@ const storageGet = string2string("storageGet")
 const storageSet = json2none<{ key: string, value: string }>("storageSet")
 const storageDelete = string2none("storageDelete")
 
+/**This provides basic utilities function for interacting with app storage, 
+ * all functions are asynchronous.
+ */
 export const storage = {
   get$(key: string) {
     return storageGet(key)
