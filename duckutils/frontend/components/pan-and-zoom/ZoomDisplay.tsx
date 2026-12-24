@@ -82,7 +82,7 @@ export function ZoomDisplay(props: ParentProps) {
     const clampedY = Math.min(Math.max(newY, -maxOffsetY), maxOffsetY)
 
     if (clampedX === maxOffsetX) {
-      console.log("offset x reached max:", maxOffsetX)
+      debugInfoLabel("<ZoomDisplay />", "offset x reached max:", maxOffsetX)
     }
 
     clampedXImgPos = clampedX

@@ -10,12 +10,12 @@ export function registerGlobalShortcut(mapping: Record<string, AnyNoArgsFunction
   }
 
   onMount(() => {
-    console.log('registered global shortcut')
+    debugInfo('registered global shortcut')
     document.addEventListener('keydown', shortcutKeyHandler)
   })
   
   onCleanup(() => {
-    console.log('unregistered global shortcut')
+    debugInfo('unregistered global shortcut')
     document.removeEventListener('keydown', shortcutKeyHandler)
   })
 }

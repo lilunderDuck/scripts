@@ -1,4 +1,4 @@
-import type { AnyFunction } from "./types"
+import { AnyFunction } from "../types"
 
 /**Pauses execution for a specified number of milliseconds.
  * @param delayInMs The number of milliseconds to delay.

@@ -102,7 +102,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
       typeof props.value === "undefined" ? [] : [props.value]
   )
 
-  console.log("current selected values are:", selectedValues(), "that has the type of:", typeof props.value)
+  debugInfoLabel("select", "current selected values are:", selectedValues(), "that has the type of:", typeof props.value)
 
   const [isOpened, setIsOpened] = createSignal(false)
 
@@ -110,7 +110,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
   const isItemDisabled = (item: T) => optionsDisabled()[item] ?? false
 
   const toggleChooseItem = (item: T) => {
-    if (isItemDisabled(item)) return console.log(`item "${item}" is disabled.`)
+    if (isItemDisabled(item)) return debugInfoLabel("select", `item "${item}" is disabled.`)
 
     if (!props.multiple$) {
       const isExactItem = item === selectedValues()[0]
@@ -126,7 +126,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
   }
 
   const closeItemSelectPopover = () => {
-    console.log("closing select dialog")
+    debugInfoLabel("select", "closing select dialog")
     setIsOpened(false)
   }
 
@@ -168,7 +168,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
       }
     }
 
-    console.log("computed disabling map:", disabledMap)
+    debugInfoLabel("select", "computed disabling map:", disabledMap)
 
     return disabledMap
   }

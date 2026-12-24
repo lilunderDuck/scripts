@@ -14,16 +14,16 @@ export function createSMTCHandlers(options: {
   nextTrackHandler$: MediaSessionActionHandler
   previousTrackHandler$: MediaSessionActionHandler
 }) {
-  DEBUG_ASSERT('mediaSession' in navigator, "the current version of webview does not support MediaSession api.")
+  console.assert('mediaSession' in navigator, "the current version of webview does not support MediaSession api.")
 
-  DEBUG_INFO_LABEL("SMTC", "registered handlers")
+  debugInfoLabel("SMTC", "registered handlers")
   navigator.mediaSession.setActionHandler("play", options.playHandler$)
   navigator.mediaSession.setActionHandler("pause", options.pauseHandler$)
   navigator.mediaSession.setActionHandler("nexttrack", options.nextTrackHandler$)
   navigator.mediaSession.setActionHandler("previoustrack", options.previousTrackHandler$)
   
   onCleanup(() => {
-    DEBUG_INFO_LABEL("SMTC", "handlers clean up")
+    debugInfoLabel("SMTC", "handlers clean up")
     navigator.mediaSession.setActionHandler("play", null)
     navigator.mediaSession.setActionHandler("pause", null)
     navigator.mediaSession.setActionHandler("nexttrack", null)
@@ -34,7 +34,7 @@ export function createSMTCHandlers(options: {
   return {
     changeMetadata$(data: MediaMetadataInit) {
       navigator.mediaSession.metadata = new MediaMetadata(data)
-      DEBUG_INFO_LABEL("SMTC", "metadata changed to", data)
+      debugInfoLabel("SMTC", "metadata changed to", data)
     }
   }
 }

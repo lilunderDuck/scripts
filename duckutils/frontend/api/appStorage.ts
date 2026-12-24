@@ -9,12 +9,15 @@ const storageDelete = string2none("storageDelete")
  */
 export const storage = {
   get$(key: string) {
+    debugInfoLabel('api/storage', 'get:', key)
     return storageGet(key)
   },
   set$(key: string, value: string) {
+    debugInfoLabel('api/storage', 'set:', key, '=', value)
     return storageSet({ key, value })
   },
   delete$(key: string) {
+    debugInfoLabel('api/storage', 'delete:', key)
     return storageDelete(key)
   }
 }

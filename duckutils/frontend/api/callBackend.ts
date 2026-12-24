@@ -2,7 +2,7 @@ import { AnyObject } from "../types"
 import { BACKEND_FN_ROUTE } from "./route"
 
 async function apiCall(name: string, incomingData: any) {
-  console.log("api", "dispatch:", name)
+  debugInfoLabel("api", "dispatch:", name)
   const response = await fetch(BACKEND_FN_ROUTE + name, {
     method: "POST",
     body: typeof incomingData === "string" ? incomingData : JSON.stringify(incomingData)
@@ -18,7 +18,7 @@ async function apiCall(name: string, incomingData: any) {
 }
 
 async function apiCallEmpty(name: string) {
-  console.log("api", "dispatch:", name)
+  debugInfoLabel("api/fn", "dispatch:", name)
   const response = await fetch(BACKEND_FN_ROUTE + name, {
     method: "POST"
   })

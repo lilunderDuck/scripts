@@ -1,4 +1,4 @@
-import type { AnyFunction } from "./types"
+import { AnyFunction } from "../types"
 
 type EventMap = { [eventName: string]: AnyFunction }
 
@@ -88,7 +88,7 @@ export function createEvent<T extends EventMap>(): IEvent<T> {
     on$(eventName, fn) {
       listeners[eventName] = listeners[eventName] || []
       listeners[eventName].push(fn)
-      console.log('[event] register:', eventName, listeners)
+      debugInfoLabel('event', 'register:', eventName, listeners)
     },
     once$(eventName, fn) {
       listeners[eventName] = listeners[eventName] || []
@@ -109,12 +109,15 @@ export function createEvent<T extends EventMap>(): IEvent<T> {
       }
     },
     emit$(eventName, ...args) {
-      console.log('[event] emitting:', eventName, 'with', args)
+      debugInfoLabel('event', 'emitting:', eventName, 'with', args)
       let _listeners = listeners[eventName]
-      if (!_listeners) {
-        console.warn('[event] could not call', eventName, ". Event haven't been registered.")
-        return
+      if (TOAST_DEBUG) {
+        if (!_listeners) {
+          debugWarnLabel('event', 'could not call', eventName, ". Event haven't been registered.")
+          return
+        }
       }
+
       for (const listener of _listeners) {
         listener(...args)
       }

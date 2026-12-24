@@ -149,7 +149,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     }
 
     createEffect(() => {
-      console.log("media player", "state changed to:", stateMapping[mediaState()])
+      debugInfoLabel("player", "state changed to:", stateMapping[mediaState()])
     })
   }
 
@@ -178,7 +178,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       }
 
       setDuration(mediaRef.duration)
-      console.log("media player", "total duraction updated, duration:", mediaRef.duration, "seconds")
+      debugInfoLabel("player", "total duraction updated, duration:", mediaRef.duration, "seconds")
     },
     onEnded() {
       listener?.onEnded$?.()
@@ -186,7 +186,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     },
     onError() {
       console.assert(mediaRef != undefined, "NullPointerException: accessing mediaRef too early!!")
-      console.error("media player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
+      debugErrorLabel("player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
 
       detailErrorMessage = ERROR_MESSAGE_MAPPING[mediaRef.networkState as MediaNetworkState]
       console.assert(detailErrorMessage != undefined, "could not get the detail error message for networkState", mediaRef.networkState, ", case is not being handled or invalid.")
@@ -196,10 +196,12 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     onTimeUpdate() {
       const currentMediaTime = mediaRef.currentTime
 
+      if (TOAST_DEBUG && !shouldUpdateCurrentTime) {
+        debugInfoLabel("player", "current time won't be updated")
+      }
+
       if (shouldUpdateCurrentTime) {
         setCurrentDuration(currentMediaTime)
-      } else {
-        console.log("media player", "current time won't be updated")
       }
 
       const duration = mediaRef.duration
@@ -221,7 +223,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     mediaRef.pause()
     setMediaState(MediaState.PAUSED)
-    console.log("media player", "paused", mediaRef.src)
+    debugInfoLabel("player", "paused", mediaRef.src)
   }
 
   const changeSource = (src?: string) => {
@@ -231,7 +233,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     mediaRef.src = src ?? mediaRef.src
     setCurrentDuration(0)
 
-    console.log("media player", "source changed:", src)
+    debugInfoLabel("player", "source changed:", src)
   }
 
   const play = () => {
@@ -239,7 +241,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     const isEnded = currentDuration() === duration()
     if (isEnded) {
-      console.log("media player", "detected that the media has finished playing, resetting current progress back to 0")
+      debugInfoLabel("player", "detected that the media has finished playing, resetting current progress back to 0")
       setCurrentDuration(0)
     }
     mediaRef.currentTime = currentDuration()
@@ -249,9 +251,9 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       return
     }
   
-    console.log("media player", "media not ready!! waiting for 'canplay' event...")
+    debugInfoLabel("player", "media not ready!! waiting for 'canplay' event...")
     const handleCanPlay = async () => {
-      console.log("media player", "GOT 'canplay' signal, attempting to play now")
+      debugInfoLabel("player", "GOT 'canplay' signal, attempting to play now")
       mediaRef.removeEventListener("canplay", handleCanPlay)
       await tryPlayingThis()
     }
@@ -262,14 +264,14 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const tryPlayingThis = async () => {
     try {
       await mediaRef.play()
-      console.log("media player", "playing", mediaRef.src)
+      debugInfoLabel("player", "playing", mediaRef.src)
     } catch (error: any) {
       if (error.name === "AbortError") {
-        console.warn("media player", "play request safely aborted by a newer load request.")
+        debugWarnLabel("player", "play request safely aborted by a newer load request.")
         return
       }
 
-      console.error("media player", error)
+      debugErrorLabel("player", error)
     }
   }
 
@@ -280,12 +282,12 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     mediaRef.volume = volume / 100
     setCurentVolume(volume)
 
-    console.log("media player", "volume changed to:", volume)
+    debugInfoLabel("player", "volume changed to:", volume)
   }
 
   const changeCurrentTime = (time: number, update = true) => {
     if (time < 0) {
-      console.warn("media player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
+      debugWarnLabel("player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
       time = 0
     }
 
@@ -293,7 +295,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     shouldUpdateCurrentTime = update
     if (update) {
       mediaRef.currentTime = time
-      console.log("media player", "current time changed to", time, "seconds")
+      debugInfoLabel("player", "current time changed to", time, "seconds")
     }
   }
 
@@ -302,11 +304,11 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const toggleMute = () => {
     setCurentVolume(isMuted() ? 100 : 0)
     mediaRef.muted = isMuted()
-    console.log("media player", "muted:", isMuted())
+    debugInfoLabel("player", "muted:", isMuted())
   }
 
   onCleanup(() => {
-    console.log("media player", "cleaning up...")
+    debugInfoLabel("player", "cleaning up...")
     // @ts-ignore
     mediaRef = null
   })

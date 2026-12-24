@@ -48,6 +48,8 @@ function printRequest(input, request, sendRequestIndicator, ...others) {
   )
 }
 
+const CONSOLE_LABEL_EMPTY = ''
+
 /**
  * @template {keyof window['console']} T
  * @param {T} consoleLogType 
@@ -60,6 +62,19 @@ function printRequest(input, request, sendRequestIndicator, ...others) {
 function printToConsole(consoleLogType, logLabel, logLabelColor, customLabel, customLabelColor, ...others) {
   if (!console[consoleLogType]) {
     throw new Error("invalid console log type: " + consoleLogType)
+  }
+
+  if (customLabel !== CONSOLE_LABEL_EMPTY) {
+    // @ts-ignore
+    console[consoleLogType](
+      `%c${logLabel}%c %c${customLabel}%c`,
+      `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${logLabelColor}; color: #11111b; font-weight:bold`,
+      CONSOLE_CLEAR_ALL_COLOR,
+      `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${customLabelColor}; color: #11111b; font-weight:bold`,
+      CONSOLE_CLEAR_ALL_COLOR,
+      ...others
+    )
+    return
   }
 
   // @ts-ignore
