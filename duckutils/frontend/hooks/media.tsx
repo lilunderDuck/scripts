@@ -116,8 +116,7 @@ interface IMediaPlayerHandler<T extends CompatibleMediaType> {
   Player$(props: MediaPlayerProps<T>): JSX.Element
 }
 
-/**A hook for that handles raw HTML5 `<audio>` and `<video>` 
- * media event states and a lot of black magic.
+/**A hook handles raw HTML5 `<audio>` and `<video>` media event states and a lot of black magic.
  * @param type      the type of media element, can be `"audio"` or `"video"`
  * @param listener  optional event listener to listen to some events.
  * @returns you might need to see {@link IMediaPlayerHandler} for this.
