@@ -1,4 +1,8 @@
+// @ts-check
+
 const originalFetch = window.fetch
+
+/**@type Record<string, string> */
 const METHOD_COLOR_REGISTRY = {
   GET: "#a6e3a1",
   POST: "#89dceb",
@@ -6,33 +10,56 @@ const METHOD_COLOR_REGISTRY = {
   DELETE: "#f38ba8",
 }
 
+/**In case someone confused why there's a bunch of `""` */
 const CONSOLE_CLEAR_ALL_COLOR = ""
 
+/**Do I need to explain what this does?
+ * @param {RequestInfo | URL} input basically the url you want to fetch, 
+ * matched with `fetch()` first argument.
+ * @param {RequestInit | undefined} request options for the request,
+ * matched with `fetch()` second argument.
+ * @param {boolean} sendRequestIndicator this is just to print `-->` (responded) and
+ * `<--` (sent). I don't know how to name this parameter.
+ * @param {any[]} others put any additional things to print with this.
+ * @returns *nothing*.
+ */
+function printRequest(input, request, sendRequestIndicator, ...others) {
+  const indicator = `%c${sendRequestIndicator ? "<--" : "-->"}%c`
+  const requestMethod = request?.method?.toUpperCase() ?? "GET"
+  if (!METHOD_COLOR_REGISTRY[requestMethod]) {
+    throw new Error("missing color for request method: " + requestMethod)
+  }
+  
+  const formattedRequestMethod = `%c${requestMethod}%c`
+  
+  console.log(
+    `${indicator} ${formattedRequestMethod} ${input}`,
+    // indicator
+    "color: #9aa0a6",
+    CONSOLE_CLEAR_ALL_COLOR,
+    // request method
+    `padding-inline: 5px; padding-block: 2px; border-radius: 6px; background-color:${METHOD_COLOR_REGISTRY[requestMethod]}; color: #11111b; font-weight:bold`,
+    CONSOLE_CLEAR_ALL_COLOR,
+    ...others
+  )
+}
+
+// monke patching begin here, all black magic will apply after this section
+
 window.fetch = async(input, request) => {
-  const VERY_COLORFUL_LOG_MSG = [
-    `%c-->%c %c${request?.method ?? "GET"}%c %c${input.toString()}%c`,
-    "color:#9aa0a6",
-    CONSOLE_CLEAR_ALL_COLOR,
-    // @ts-ignore - request.method has the type of string, but our METHOD_COLOR_REGISTRY key here is "GET" | "POST" | ...
-    `padding-inline: 5px; padding-block: 2px; border-radius: 6px; background-color:${METHOD_COLOR_REGISTRY[request?.method ?? "GET"]}; color: #11111b; font-weight:bold`,
-    CONSOLE_CLEAR_ALL_COLOR,
-    "color: #74c7ec",
-    CONSOLE_CLEAR_ALL_COLOR
-  ]
+  printRequest(input, request, true)
   
-  console.log(...VERY_COLORFUL_LOG_MSG)
-  
-  /**@type Response */
+  /**@type Response | undefined */
   let fetchResult
   try {
     fetchResult = await originalFetch(input, request)
   } catch(error) {
-    console.error(...VERY_COLORFUL_LOG_MSG, "-", error)
+    printRequest(input, request, false, "\n", error)
     throw error
   } finally {
     // extra safely here, rethrowing doesn't stop immediately
     if (fetchResult) {
-      console.log(...VERY_COLORFUL_LOG_MSG, "-", fetchResult.status, fetchResult.statusText)
+      printRequest(input, request, false, "-", fetchResult.status, fetchResult.statusText)
     }
   }
 
