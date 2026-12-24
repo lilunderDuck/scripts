@@ -6,8 +6,9 @@ const METHOD_COLOR_REGISTRY = {
   DELETE: "#f38ba8",
 }
 
+const CONSOLE_CLEAR_ALL_COLOR = ""
+
 window.fetch = async(input, request) => {
-  const CONSOLE_CLEAR_ALL_COLOR = ""
   const VERY_COLORFUL_LOG_MSG = [
     `%c-->%c %c${request?.method ?? "GET"}%c %c${input.toString()}%c`,
     "color:#9aa0a6",
@@ -18,6 +19,7 @@ window.fetch = async(input, request) => {
     "color: #74c7ec",
     CONSOLE_CLEAR_ALL_COLOR
   ]
+  
   console.log(...VERY_COLORFUL_LOG_MSG)
   
   /**@type Response */

@@ -9,7 +9,7 @@ export function httpDebugLogPlugin(): Plugin {
       return [
         {
           tag: 'script',
-          children: readFileSync(path.resolve(__dirname, './debug-hook.ts'), { encoding: "utf-8" }),
+          children: readFileSync(path.resolve(__dirname, './debug-hook.js'), { encoding: "utf-8" }),
           injectTo: 'head',
         }
       ];
