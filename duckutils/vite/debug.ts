@@ -1,7 +1,7 @@
 import { Plugin } from "vite"
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import strip from "@rollup/plugin-strip";
+import strip from "@rollup/plugin-strip"
 
 export function debugLogPlugin(isDevMode: boolean): Plugin[] {
   return [

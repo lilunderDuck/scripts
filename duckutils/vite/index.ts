@@ -6,6 +6,7 @@ import solidPlugin from 'vite-plugin-solid'
 // ...
 import { macroPlugin } from "./macros/main"
 import { debugLogPlugin } from "./debug"
+import { noFlashbangOnOpenPlugin } from "./no-flashbang"
 
 export function config({ command }: ConfigEnv, basePath: string, backendPort: number): UserConfig {
   const isDevMode = command !== "build"
@@ -21,7 +22,8 @@ export function config({ command }: ConfigEnv, basePath: string, backendPort: nu
         content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/**/*.{js,jsx,ts,tsx}'],
       }),
       macroPlugin('./duckutils/macro.d.ts', isDevMode),
-      debugLogPlugin(isDevMode)
+      debugLogPlugin(isDevMode),
+      noFlashbangOnOpenPlugin()
     ],
     build: {
       target: 'esnext',
