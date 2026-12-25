@@ -1,4 +1,4 @@
-import { Accessor, createEffect, createSignal, JSX, onCleanup, onMount } from "solid-js"
+import { type Accessor, createEffect, createSignal, type JSX, onCleanup } from "solid-js"
 // ...
 import type { HTMLAttributes, Ref } from "../types"
 import { type MediaProgressSlider } from "../components" // docs only

@@ -26,7 +26,13 @@ const buttonRow__scaleText = css`
   text-align: center;
 `
 
-export function ZoomButtonRow(props: ParentProps<{ disabled$?: boolean, class$?: string }>) {
+interface IZoomButtonRowProps { 
+  disabled$?: boolean
+  class$?: string
+  iconSize$?: number 
+}
+
+export function ZoomButtonRow(props: ParentProps<IZoomButtonRowProps>) {
   const { unzoom$, zoom$, reset$, zoomScale$ } = useZoomAndPanContext()
 
   return (
@@ -38,7 +44,7 @@ export function ZoomButtonRow(props: ParentProps<{ disabled$?: boolean, class$?:
           onClick={reset$} 
           disabled={props.disabled$ || zoomScale$() === 1}
         >
-          <TbZoomCancel size={16} />
+          <TbZoomCancel size={props.iconSize$ ?? 16} />
         </Button>
       </Tooltip>
       <Tooltip label$="Zoom out">
@@ -48,7 +54,7 @@ export function ZoomButtonRow(props: ParentProps<{ disabled$?: boolean, class$?:
           onClick={unzoom$} 
           disabled={props.disabled$ || zoomScale$() === 0}
         >
-          <TbZoomOut size={16} />
+          <TbZoomOut size={props.iconSize$ ?? 16} />
         </Button>
       </Tooltip>
       <Tooltip label$="Zoom in">
@@ -58,7 +64,7 @@ export function ZoomButtonRow(props: ParentProps<{ disabled$?: boolean, class$?:
           onClick={zoom$}
           disabled={props.disabled$}
         >
-          <TbZoomIn size={16} />
+          <TbZoomIn size={props.iconSize$ ?? 16} />
         </Button>
       </Tooltip>
       <span class={buttonRow__scaleText}>
