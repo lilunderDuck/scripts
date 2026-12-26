@@ -17,6 +17,20 @@ const button = css`
   }
 `
 
+const button__textDark = css`
+  color: var(--surface0);
+  &:not(:disabled):hover {
+    color: var(--crust);
+  }
+`
+
+const button__textLight = css`
+  color: var(--overlay2);
+  &:not(:disabled):hover {
+    color: var(--text);
+  }
+`
+
 export const enum ButtonVariant {
   DEFAULT,
   SECONDARY,
@@ -99,37 +113,32 @@ const BUTTON_SIZE_MAPPING: Record<ButtonSize, string> = {
   `
 }
 
-const BUTTON_TEXT_STYLE_MAPPING = {
-  SOMETHING_TOO_BRIGHT$: css`
-    color: var(--surface0);
-    &:not(:disabled):hover {
-      color: var(--crust);
-    }
-  `,
-  SOMETHING_TOO_DARK$: css`
-    color: var(--overlay2);
-    &:not(:disabled):hover {
-      color: var(--text);
-    }
-  `
-}
-
 interface IButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
   variant$?: ButtonVariant
   size$?: ButtonSize
 }
 
+/**A interactive rectangle (button) that you *will* click no matter what it says.
+ * Does not really take 400 hours to design.
+ * @param props see `IButtonProps` for this.
+ * @see {@link IButtonProps} <- this one.
+ * @see {@link ButtonVariant} for all button variant you can use.
+ * @see {@link ButtonSize} for all button size you can use.
+ */
 export function Button(props: IButtonProps) {
   const [, itsProps] = splitProps(props, ["variant$", "size$"])
 
-  const buttonTextColor = [ButtonVariant.DEFAULT, ButtonVariant.NO_BACKGROUND].includes(props.variant$ ?? ButtonVariant.DEFAULT) ? 
-    BUTTON_TEXT_STYLE_MAPPING.SOMETHING_TOO_DARK$ : 
-    BUTTON_TEXT_STYLE_MAPPING.SOMETHING_TOO_BRIGHT$
+  const thisButtonVariant = props.variant$ ?? ButtonVariant.DEFAULT
+  const buttonTextColor =
+    thisButtonVariant == ButtonVariant.DEFAULT ||
+    thisButtonVariant == ButtonVariant.NO_BACKGROUND ? 
+      button__textLight : 
+      button__textDark
 
   return (
     <button 
       {...itsProps} 
-      class={`${button} ${BUTTON_SIZE_MAPPING[props.size$ ?? ButtonSize.DEFAULT]} ${BUTTON_BG_MAPPING[props.variant$ ?? ButtonSize.DEFAULT]} ${buttonTextColor} ${props.class ?? ""}`}
+      class={`${button} ${buttonTextColor} ${BUTTON_SIZE_MAPPING[props.size$ ?? ButtonSize.DEFAULT]} ${BUTTON_BG_MAPPING[props.variant$ ?? ButtonSize.DEFAULT]} ${props.class ?? ""}`}
     />
   )
 }
