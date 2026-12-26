@@ -19,26 +19,26 @@ const slider__input = css`
 `
 
 const slider__buffered = css`
-  width: "var(--slider-buffered-progress)";
-  background-color: "var(--surface0)";
+  width: var(--slider-buffered-progress);
+  background-color: var(--surface0);
   z-index: 0;
   border-radius: 6px;
 `
 
 const slider__tooltip = css`
   position: absolute;
-  bottom: 100%; /* Positions it right above the slider */
-  left: var(--hover-left-px); /* Switch to pixels for precise bounding */
-  transform: translateX(-50%); /* Centers the tooltip on the mouse cursor */
+  bottom: 100%;
+  left: var(--hover-left-px);
+  transform: translateX(-50%);
   background-color: var(--base);
   padding: 4px 8px;
   border-radius: 4px;
   white-space: nowrap;
-  pointer-events: none; /* Prevents tooltip from interfering with mouse events */
+  pointer-events: none;
   margin-bottom: 8px; 
 `
 
-interface IMediaProgressSlider {
+interface IMediaProgressSliderProps {
   /**The `MediaPlayer` object itself, can be created by using `createMediaPlayer` hook. 
    * @see {@link createMediaPlayer}
    * @see {@link MediaPlayer}
@@ -64,9 +64,10 @@ interface IMediaProgressSlider {
  * ```
  * 
  * @see {@link createMediaPlayer()}
+ * @see {@link IMediaProgressSliderProps}
  * @returns 
  */
-export function MediaProgressSlider(props: IMediaProgressSlider) {
+export function MediaProgressSlider(props: IMediaProgressSliderProps) {
   const [, itsProps] = splitProps(props, ["player$", "class$"])
   const [isDragging, setIsDragging] = createSignal(false)
   const [dragProgress, setDragProgress] = createSignal(0)
@@ -98,23 +99,16 @@ export function MediaProgressSlider(props: IMediaProgressSlider) {
     return isDragging() ? dragProgress() : getCurrentProgressPercentage(props.player$.currentDuration$(), props.player$.totalDuration$())
   }
 
-  // Hover Event Handler
-  const handleMouseMove: EventHandler<"div", "onMouseMove"> = (mouseEvent) => {
+  const TOOLTIP_HALF_WIDTH = 35 
+  const onMovingYourMouse: EventHandler<"div", "onMouseMove"> = (mouseEvent) => {
     const rect = mouseEvent.currentTarget.getBoundingClientRect()
-    const hoverX = mouseEvent.clientX - rect.left // Mouse X relative to the slider
+    const hoverX = mouseEvent.clientX - rect.left
     
-    // 1. Calculate the progress percentage (for time calculation)
     const percentage = Math.max(0, Math.min(100, (hoverX / rect.width) * 100))
-    
-    // 2. Prevent the tooltip from going out of bounds
-    // Let's assume a safe half-width for the tooltip (e.g., ~35px for "00:00:00")
-    // If you want it absolutely perfect, we clamp the pixel positioning:
-    const tooltipHalfWidth = 35 
-    const clampedX = Math.max(tooltipHalfWidth, Math.min(rect.width - tooltipHalfWidth, hoverX))
+    const clampedX = Math.max(TOOLTIP_HALF_WIDTH, Math.min(rect.width - TOOLTIP_HALF_WIDTH, hoverX))
     
     setHoverLeftPx(clampedX)
 
-    // 3. Convert percentage to seconds
     const totalDuration = props.player$.totalDuration$()
     const hoverSeconds = totalDuration * (percentage / 100)
     setHoverTime(formatSecondsToMMSS(hoverSeconds))
@@ -125,7 +119,7 @@ export function MediaProgressSlider(props: IMediaProgressSlider) {
       id="progressSlider"
       style={`--slider-progress:${getCurrentProgress()}%;--hover-left-px:${hoverLeftPx()}px`} 
       class={`${slider} ${props.class$ ?? ""}`}
-      onMouseMove={handleMouseMove}
+      onMouseMove={onMovingYourMouse}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
@@ -155,5 +149,10 @@ export function MediaProgressSlider(props: IMediaProgressSlider) {
 
 function getCurrentProgressPercentage(currentProgressInSeconds: number, mediaTotalDuration: number) {
   const progress = (currentProgressInSeconds / mediaTotalDuration) * 100
-  return isNaN(progress) ? 0 : progress
+  // progress can somehow be Infinity, no clue, gonna slap this check
+  if (progress === Infinity || isNaN(progress)) {
+    return 0
+  }
+
+  return progress
 }
