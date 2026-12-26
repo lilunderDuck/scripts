@@ -48,44 +48,6 @@ function printRequest(input, request, sendRequestIndicator, ...others) {
   )
 }
 
-const CONSOLE_LABEL_EMPTY = ''
-
-/**
- * @template {keyof window['console']} T
- * @param {T} consoleLogType 
- * @param {string} logLabel 
- * @param {string} logLabelColor 
- * @param {string} customLabel 
- * @param {string} customLabelColor 
- * @param {any[]} others 
- */
-function printToConsole(consoleLogType, logLabel, logLabelColor, customLabel, customLabelColor, ...others) {
-  if (!console[consoleLogType]) {
-    throw new Error("invalid console log type: " + consoleLogType)
-  }
-
-  if (customLabel !== CONSOLE_LABEL_EMPTY) {
-    // @ts-ignore
-    console[consoleLogType](
-      `%c${logLabel}%c %c${customLabel}%c`,
-      `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${logLabelColor}; color: #11111b; font-weight:bold`,
-      CONSOLE_CLEAR_ALL_COLOR,
-      `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${customLabelColor}; color: #11111b; font-weight:bold`,
-      CONSOLE_CLEAR_ALL_COLOR,
-      ...others
-    )
-    return
-  }
-
-  // @ts-ignore
-  console[consoleLogType](
-    `%c${logLabel}%c`,
-    `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${logLabelColor}; color: #11111b; font-weight:bold`,
-    CONSOLE_CLEAR_ALL_COLOR,
-    ...others
-  )
-}
-
 // monke patching begin here, all black magic will be applied after this section
 
 window.fetch = async(input, request) => {
@@ -107,13 +69,3 @@ window.fetch = async(input, request) => {
 
   return fetchResult
 }
-
-window.debugInfo = (...something) => printToConsole('log', 'info', '#89dceb', '', '', ...something)
-window.debugWarn = (...something) => printToConsole('warn', 'warn', '#f9e2af', '', '', ...something)
-window.debugError = (...something) => printToConsole('error', 'error', '#f38ba8', '', '', ...something)
-window.debugInfoLabel = (label, ...something) => 
-  printToConsole('log', 'info', '#89dceb', label, '#f5c2e7', ...something)
-window.debugWarnLabel = (label, ...something) => 
-  printToConsole('warn', 'warn', '#f9e2af', label, '#f5c2e7', ...something)
-window.debugErrorLabel = (label, ...something) => 
-  printToConsole('error', 'error', '#f38ba8', label, '#f5c2e7', ...something)

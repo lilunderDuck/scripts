@@ -1,126 +1,132 @@
 import { defineMacro, type Macro } from "vite-plugin-macro"
 
-const ERR_LOG_INVALID_ARGS = (macroName: string) => `${macroName}() requires at least 1 argument, like this
-1  | ${macroName}("log label")
+// console method that we will mess with
+type ConsoleType = "log" | "warn" | "error" | "debug"
 
-Since this macro is mirrored *almost the same* as console.log(), you can pass in as many arguments as you like.
-1  | ${macroName}("log label", someVariable, {}, true, ...)
+const CONSOLE_MAPPING = {
+  log: {
+    color: "#89dceb"
+  },
+  warn: {
+    color: "#f9e2af"
+  },
+  error: {
+    color: "#f38ba8"
+  },
+  debug: {
+    color: "#b4befe"
+  }
+} as const satisfies Record<ConsoleType, {
+  color: string
+}>
 
-Notes: do not pass any important logic inside this macro, as it will be removed in production.
+function formatLabel<const T extends string>(bgColor: T) {
+  return `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${bgColor}; color: #11111b; font-weight:bold` as const
+}
 
-Avoid code that more or less like this:
-1  | ${macroName}("The status is: ", createSomethingVeryImportant())
-.. | this will be entirely removed   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Instead, do it like this:
-1  | const status = createSomethingVeryImportant()
-2  | ${macroName}("The status is: ", status)
-.. | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ only removes the debug log
-` as const
-
-type ConsoleType = "console.log" | "console.warn" | "console.error" | "console.debug"
 function debugLogMacroHandler(
   macroName: string,
-  description: string,
-  console: ConsoleType,
+  consoleMethod: ConsoleType,
   labelName: string,
-  labelColor: string,
+  withCustomLabel: boolean = false
 ): (debugMode: boolean) => Macro {
-  const LOG_LABEL_STYLE = `background-color:${labelColor}; color: black; padding-inline: 5px; border-radius: 6px; font-weight: bold;` as const
+  const sick = withCustomLabel ? "(label: string, ...something: any[]): void" : "(...something: any[]): void"
 
   return (debugMode: boolean) => defineMacro(macroName)
-    .withSignature("(...something: any[]): void", description)
-    .withHandler(({ path }, { template }) => {
-      if (debugMode) {
+    .withSignature(sick)
+		.withHandler(({ path }, { template, types }) => {
+      if (!debugMode) {
         path.remove()
         return
       }
 
-      const [messageArgs] = path.node.arguments
+      const args = path.node.arguments
+      if (args.length === 0) throw new SyntaxError("YOU USE THIS DEBUG MACRO INCORRECTLY!!!!!!!!")
 
-      if (!messageArgs) {
-        throw new SyntaxError(ERR_LOG_INVALID_ARGS(macroName))
+      const mapped = CONSOLE_MAPPING[consoleMethod]
+
+      const RESET_ALL_STYLE = types.stringLiteral("")
+
+      if (withCustomLabel) {
+        const [label, ...others] = args
+
+        if (label.type !== "StringLiteral") throw "stop"
+
+        path.replaceWith(
+          template.statement.ast`
+            console.${types.identifier(consoleMethod)}(
+              ${types.stringLiteral(`%c${labelName}%c %c${label.value}%c`)},
+              ${types.stringLiteral(formatLabel(mapped.color))}, 
+              ${RESET_ALL_STYLE},
+              ${types.stringLiteral(formatLabel("#f5c2e7"))}, 
+              ${RESET_ALL_STYLE},
+              ${others}
+            )
+          `
+        )
+      } else {
+        path.replaceWith(
+          template.statement.ast`
+            console.${types.identifier(consoleMethod)}(
+              ${types.stringLiteral(`%c${labelName}%c `)},
+              ${types.stringLiteral(formatLabel(mapped.color))},
+              ${args}
+            )
+          `
+        )
       }
-
-      path.replaceWith(
-        template.statement.ast`
-          ${console}(\`%c${labelName}%c \`, "${LOG_LABEL_STYLE}", "", ${{ type: "ArrayExpression", elements: messageArgs }})
-        `
-      )
     })
   // ...
 }
 
+export const debugLog = debugLogMacroHandler(
+  'DEBUG',
+  "debug",
+  "debug",
+)
+
 export const infoLog = debugLogMacroHandler(
   'DEBUG_INFO',
-  "Logs a message into the console only in deverlopment mode.",
-  "console.log",
+  "log",
   "info",
-  "#2fbdfa"
 )
 
 export const warnLog = debugLogMacroHandler(
   'DEBUG_WARN',
-  "Logs a warning into the console only in deverlopment mode.",
-  "console.warn",
   "warn",
-  "#faea3e"
+  "warn",
 )
 
 export const errorLog = debugLogMacroHandler(
   'DEBUG_ERR',
-  "Logs an error message into the console only in deverlopment mode.",
-  "console.error",
   "error",
-  "#ff5a3d"
+  "error",
 )
 
-const ERR_LOG_LABEL_INVALID_ARGS = <const T extends string>(macroName: T) => `${macroName}() requires at least 1 argument: "label", like this:
-1  | ${macroName}("log label")
-.. |              ^^^^^^^^^^^
+export const debugLogLabel = debugLogMacroHandler(
+  'DEBUG_LABEL',
+  "debug",
+  "debug",
+  true
+)
 
-Or logging with some stuff:
-1  | ${macroName}("log label", someVariable, {}, true, ...)
+export const infoLogLabel = debugLogMacroHandler(
+  'DEBUG_INFO_LABEL',
+  "log",
+  "info",
+  true
+)
 
-Notes: do not pass any important logic inside this macro, as it will be removed in production.
+export const warnLogLabel = debugLogMacroHandler(
+  'DEBUG_WARN_LABEL',
+  "warn",
+  "warn",
+  true
+)
 
-Avoid code that more or less like this:
-1  | ${macroName}("log label", "The status is: ", createSomethingVeryImportant())
-.. | this will be entirely removed   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Instead, do it like this:
-1  | const status = createSomethingVeryImportant()
-2  | ${macroName}("log label", "The status is: ", status)
-.. | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ only removes the debug log
-` as const
-
-function debugLogWithCustomLabelMacroHandler(
-  macroName: string,
-  description: string,
-  console: ConsoleType,
-  labelName: string,
-  labelColor: string,
-): (debugMode: boolean) => Macro {
-  const LOG_LABEL_STYLE = `background-color:${labelColor}; color: black; padding-inline: 5px; border-radius: 6px; font-weight: bold;` as const
-
-  return (debugMode: boolean) => defineMacro(macroName)
-    .withSignature("(label: string, ...something: any[]): void", description)
-    .withHandler(({ path }, { template }) => {
-      if (debugMode) {
-        path.remove()
-        return
-      }
-
-      const [messageArgs] = path.node.arguments
-      if (!messageArgs) {
-        throw new SyntaxError(ERR_LOG_LABEL_INVALID_ARGS(macroName))
-      }
-
-      path.replaceWith(
-        template.statement.ast`
-          ${console}(\`%c${labelName}%c \`, "${LOG_LABEL_STYLE}", "", ${{ type: "ArrayExpression", elements: messageArgs }})
-        `
-      )
-    })
-  // ...
-}
+export const errorLogLabel = debugLogMacroHandler(
+  'DEBUG_ERR_LABEL',
+  "error",
+  "error",
+  true
+)
