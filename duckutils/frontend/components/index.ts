@@ -10,6 +10,7 @@ export * from "./MediaProgressSlider"
 export * from "./PlaceholderView"
 export * from "./Kbd"
 export * from "./MarkdownText"
+export * from "./VolumeIcon"
 // ...
 export * from "./input"
 export * from "./loader"
