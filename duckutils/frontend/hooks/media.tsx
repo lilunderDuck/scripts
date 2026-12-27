@@ -186,7 +186,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     },
     onError() {
       console.assert(mediaRef != undefined, "NullPointerException: accessing mediaRef too early!!")
-      debugErrorLabel("player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
+      LOG_ERR_LABEL("player", `ERROR DURING MOD, I mean... ${type}... LOADING\n`, "networkState:", mediaRef.networkState)
 
       detailErrorMessage = ERROR_MESSAGE_MAPPING[mediaRef.networkState as MediaNetworkState]
       console.assert(detailErrorMessage != undefined, "could not get the detail error message for networkState", mediaRef.networkState, ", case is not being handled or invalid.")
@@ -287,7 +287,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
   const changeCurrentTime = (time: number, update = true) => {
     if (time < 0) {
-      debugWarnLabel("player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
+      LOG_WARN_LABEL("player", "provided a negative time", time, "seconds, falling back to", 0, "second.")
       time = 0
     }
 
