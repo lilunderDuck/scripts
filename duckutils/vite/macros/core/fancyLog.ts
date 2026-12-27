@@ -68,8 +68,9 @@ function debugLogMacroHandler(
         path.replaceWith(
           template.statement.ast`
             console.${types.identifier(consoleMethod)}(
-              ${types.stringLiteral(`%c${labelName}%c `)},
+              ${types.stringLiteral(`%c${labelName}%c`)},
               ${types.stringLiteral(formatLabel(mapped.color))},
+              ${RESET_ALL_STYLE},
               ${args}
             )
           `
