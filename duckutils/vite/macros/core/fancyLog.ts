@@ -80,52 +80,52 @@ function debugLogMacroHandler(
 }
 
 export const debugLog = debugLogMacroHandler(
-  'DEBUG',
+  'LOG_DEBUG',
   "debug",
   "debug",
 )
 
 export const infoLog = debugLogMacroHandler(
-  'DEBUG_INFO',
+  'LOG_INFO',
   "log",
   "info",
 )
 
 export const warnLog = debugLogMacroHandler(
-  'DEBUG_WARN',
+  'LOG_WARN',
   "warn",
   "warn",
 )
 
 export const errorLog = debugLogMacroHandler(
-  'DEBUG_ERR',
+  'LOG_ERR',
   "error",
   "error",
 )
 
 export const debugLogLabel = debugLogMacroHandler(
-  'DEBUG_LABEL',
+  'LOG_DEBUG_LABEL',
   "debug",
   "debug",
   true
 )
 
 export const infoLogLabel = debugLogMacroHandler(
-  'DEBUG_INFO_LABEL',
+  'LOG_INFO_LABEL',
   "log",
   "info",
   true
 )
 
 export const warnLogLabel = debugLogMacroHandler(
-  'DEBUG_WARN_LABEL',
+  'LOG_WARN_LABEL',
   "warn",
   "warn",
   true
 )
 
 export const errorLogLabel = debugLogMacroHandler(
-  'DEBUG_ERR_LABEL',
+  'LOG_ERR_LABEL',
   "error",
   "error",
   true

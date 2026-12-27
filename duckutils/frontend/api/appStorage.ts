@@ -1,3 +1,5 @@
+import { LOG_DEBUG_LABEL } from "macro-def"
+// ...
 import { json2none, string2none, string2string } from "./callBackend"
 
 const storageGet = string2string("storageGet")
@@ -9,15 +11,15 @@ const storageDelete = string2none("storageDelete")
  */
 export const storage = {
   get$(key: string) {
-    debugInfoLabel('api/storage', 'get:', key)
+    LOG_DEBUG_LABEL('api/storage', 'get:', key)
     return storageGet(key)
   },
   set$(key: string, value: string) {
-    debugInfoLabel('api/storage', 'set:', key, '=', value)
+    LOG_DEBUG_LABEL('api/storage', 'set:', key, '=', value)
     return storageSet({ key, value })
   },
   delete$(key: string) {
-    debugInfoLabel('api/storage', 'delete:', key)
+    LOG_DEBUG_LABEL('api/storage', 'delete:', key)
     return storageDelete(key)
   }
 }

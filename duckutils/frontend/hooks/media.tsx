@@ -2,6 +2,7 @@ import { type Accessor, createEffect, createSignal, type JSX, onCleanup } from "
 // ...
 import type { HTMLAttributes, Ref } from "../types"
 import { type MediaProgressSlider } from "../components" // docs only
+import { LOG_DEBUG_LABEL, LOG_ERR_LABEL, LOG_WARN_LABEL } from "macro-def"
 
 type CompatibleMediaType = "audio" | "video"
 type MediaPlayerProps<T extends CompatibleMediaType> = Omit<
@@ -148,7 +149,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     }
 
     createEffect(() => {
-      debugInfoLabel("player", "state changed to:", stateMapping[mediaState()])
+      LOG_DEBUG_LABEL("player", "state changed to:", stateMapping[mediaState()])
     })
   }
 
@@ -177,7 +178,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       }
 
       setDuration(mediaRef.duration)
-      debugInfoLabel("player", "total duraction updated, duration:", mediaRef.duration, "seconds")
+      LOG_DEBUG_LABEL("player", "total duraction updated, duration:", mediaRef.duration, "seconds")
     },
     onEnded() {
       listener?.onEnded$?.()
@@ -196,7 +197,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       const currentMediaTime = mediaRef.currentTime
 
       if (TOAST_DEBUG && !shouldUpdateCurrentTime) {
-        debugInfoLabel("player", "current time won't be updated")
+        LOG_DEBUG_LABEL("player", "current time won't be updated")
       }
 
       if (shouldUpdateCurrentTime) {
@@ -222,7 +223,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     mediaRef.pause()
     setMediaState(MediaState.PAUSED)
-    debugInfoLabel("player", "paused", mediaRef.src)
+    LOG_DEBUG_LABEL("player", "paused", mediaRef.src)
   }
 
   const changeSource = (src?: string) => {
@@ -232,7 +233,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     mediaRef.src = src ?? mediaRef.src
     setCurrentDuration(0)
 
-    debugInfoLabel("player", "source changed:", src)
+    LOG_DEBUG_LABEL("player", "source changed:", src)
   }
 
   const play = () => {
@@ -240,7 +241,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
 
     const isEnded = currentDuration() === duration()
     if (isEnded) {
-      debugInfoLabel("player", "detected that the media has finished playing, resetting current progress back to 0")
+      LOG_DEBUG_LABEL("player", "detected that the media has finished playing, resetting current progress back to 0")
       setCurrentDuration(0)
     }
     mediaRef.currentTime = currentDuration()
@@ -250,9 +251,9 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
       return
     }
   
-    debugInfoLabel("player", "media not ready!! waiting for 'canplay' event...")
+    LOG_DEBUG_LABEL("player", "media not ready!! waiting for 'canplay' event...")
     const handleCanPlay = async () => {
-      debugInfoLabel("player", "GOT 'canplay' signal, attempting to play now")
+      LOG_DEBUG_LABEL("player", "GOT 'canplay' signal, attempting to play now")
       mediaRef.removeEventListener("canplay", handleCanPlay)
       await tryPlayingThis()
     }
@@ -263,14 +264,14 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const tryPlayingThis = async () => {
     try {
       await mediaRef.play()
-      debugInfoLabel("player", "playing", mediaRef.src)
+      LOG_DEBUG_LABEL("player", "playing", mediaRef.src)
     } catch (error: any) {
       if (error.name === "AbortError") {
-        debugWarnLabel("player", "play request safely aborted by a newer load request.")
+        LOG_WARN_LABEL("player", "play request safely aborted by a newer load request.")
         return
       }
 
-      debugErrorLabel("player", error)
+      LOG_ERR_LABEL("player", error)
     }
   }
 
@@ -281,7 +282,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     mediaRef.volume = volume / 100
     setCurentVolume(volume)
 
-    debugInfoLabel("player", "volume changed to:", volume)
+    LOG_DEBUG_LABEL("player", "volume changed to:", volume)
   }
 
   const changeCurrentTime = (time: number, update = true) => {
@@ -295,7 +296,7 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
     // patch: in case I want to change the current time very early
     if (update && mediaRef) {
       mediaRef.currentTime = time
-      debugInfoLabel("player", "current time changed to", time, "seconds")
+      LOG_DEBUG_LABEL("player", "current time changed to", time, "seconds")
     }
   }
 
@@ -304,11 +305,11 @@ export function createMediaPlayer<T extends CompatibleMediaType>(
   const toggleMute = () => {
     setCurentVolume(isMuted() ? 100 : 0)
     mediaRef.muted = isMuted()
-    debugInfoLabel("player", "muted:", isMuted())
+    LOG_DEBUG_LABEL("player", "muted:", isMuted())
   }
 
   onCleanup(() => {
-    debugInfoLabel("player", "cleaning up...")
+    LOG_DEBUG_LABEL("player", "cleaning up...")
     // @ts-ignore
     mediaRef = null
   })

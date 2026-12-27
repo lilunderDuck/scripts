@@ -1,8 +1,9 @@
+import { LOG_DEBUG_LABEL } from "macro-def"
 import { AnyObject } from "../types"
 import { BACKEND_FN_ROUTE } from "./route"
 
 async function apiCall(name: string, incomingData: any) {
-  debugInfoLabel("api", "dispatch:", name)
+  LOG_DEBUG_LABEL("api/fn", "call", name)
   const response = await fetch(BACKEND_FN_ROUTE + name, {
     method: "POST",
     body: typeof incomingData === "string" ? incomingData : JSON.stringify(incomingData)
@@ -18,7 +19,7 @@ async function apiCall(name: string, incomingData: any) {
 }
 
 async function apiCallEmpty(name: string) {
-  debugInfoLabel("api/fn", "dispatch:", name)
+  LOG_DEBUG_LABEL("api/fn", "call", name)
   const response = await fetch(BACKEND_FN_ROUTE + name, {
     method: "POST"
   })

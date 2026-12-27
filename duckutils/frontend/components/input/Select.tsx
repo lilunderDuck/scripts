@@ -1,6 +1,7 @@
 import { Anchor, Content, Portal, Root } from "@corvu/popover"
 import { type Component, createMemo, createSignal, For, Show } from "solid-js"
 import { FaSolidCheck } from "solid-icons/fa"
+import { LOG_DEBUG_LABEL } from "macro-def"
 // ...
 import { css } from "molcss"
 // ...
@@ -102,7 +103,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
       typeof props.value === "undefined" ? [] : [props.value]
   )
 
-  debugInfoLabel("select", "current selected values are:", selectedValues(), "that has the type of:", typeof props.value)
+  LOG_DEBUG_LABEL("select", "current selected values are:", selectedValues(), "that has the type of:", typeof props.value)
 
   const [isOpened, setIsOpened] = createSignal(false)
 
@@ -110,7 +111,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
   const isItemDisabled = (item: T) => optionsDisabled()[item] ?? false
 
   const toggleChooseItem = (item: T) => {
-    if (isItemDisabled(item)) return debugInfoLabel("select", `item "${item}" is disabled.`)
+    if (isItemDisabled(item)) return LOG_DEBUG_LABEL("select", `item "${item}" is disabled.`)
 
     if (!props.multiple$) {
       const isExactItem = item === selectedValues()[0]
@@ -126,7 +127,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
   }
 
   const closeItemSelectPopover = () => {
-    debugInfoLabel("select", "closing select dialog")
+    LOG_DEBUG_LABEL("select", "closing select dialog")
     setIsOpened(false)
   }
 
@@ -168,7 +169,7 @@ export function Select<T extends string | number>(props: ISelectProps<T>) {
       }
     }
 
-    debugInfoLabel("select", "computed disabling map:", disabledMap)
+    LOG_DEBUG_LABEL("select", "computed disabling map:", disabledMap)
 
     return disabledMap
   }

@@ -1,5 +1,6 @@
 import { onCleanup, onMount } from "solid-js"
 import { AnyNoArgsFunction } from "../types"
+import { LOG_DEBUG } from "macro-def"
 
 export function registerGlobalShortcut(mapping: Record<string, AnyNoArgsFunction>) {
   const shortcutKeyHandler = (keyboardEvent: KeyboardEvent) => {
@@ -10,12 +11,12 @@ export function registerGlobalShortcut(mapping: Record<string, AnyNoArgsFunction
   }
 
   onMount(() => {
-    debugInfo('registered global shortcut')
+    LOG_DEBUG('registered global shortcut')
     document.addEventListener('keydown', shortcutKeyHandler)
   })
   
   onCleanup(() => {
-    debugInfo('unregistered global shortcut')
+    LOG_DEBUG('unregistered global shortcut')
     document.removeEventListener('keydown', shortcutKeyHandler)
   })
 }

@@ -1,3 +1,4 @@
+import { LOG_DEBUG_LABEL } from "macro-def"
 import { onCleanup } from "solid-js"
 
 /**This is a hook allowing you to 
@@ -16,14 +17,14 @@ export function createSMTCHandlers(options: {
 }) {
   console.assert('mediaSession' in navigator, "the current version of webview does not support MediaSession api.")
 
-  debugInfoLabel("SMTC", "registered handlers")
+  LOG_DEBUG_LABEL("SMTC", "registered handlers")
   navigator.mediaSession.setActionHandler("play", options.playHandler$)
   navigator.mediaSession.setActionHandler("pause", options.pauseHandler$)
   navigator.mediaSession.setActionHandler("nexttrack", options.nextTrackHandler$)
   navigator.mediaSession.setActionHandler("previoustrack", options.previousTrackHandler$)
   
   onCleanup(() => {
-    debugInfoLabel("SMTC", "handlers clean up")
+    LOG_DEBUG_LABEL("SMTC", "handlers clean up")
     navigator.mediaSession.setActionHandler("play", null)
     navigator.mediaSession.setActionHandler("pause", null)
     navigator.mediaSession.setActionHandler("nexttrack", null)
@@ -34,7 +35,7 @@ export function createSMTCHandlers(options: {
   return {
     changeMetadata$(data: MediaMetadataInit) {
       navigator.mediaSession.metadata = new MediaMetadata(data)
-      debugInfoLabel("SMTC", "metadata changed to", data)
+      LOG_DEBUG_LABEL("SMTC", "metadata changed to", data)
     }
   }
 }

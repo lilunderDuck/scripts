@@ -1,4 +1,5 @@
 import { createEffect, type ParentProps } from "solid-js"
+import { LOG_DEBUG_LABEL } from "macro-def"
 // ...
 import __style from "./ZoomDisplay.module.css"
 import { css } from "molcss"
@@ -82,7 +83,7 @@ export function ZoomDisplay(props: ParentProps) {
     const clampedY = Math.min(Math.max(newY, -maxOffsetY), maxOffsetY)
 
     if (clampedX === maxOffsetX) {
-      debugInfoLabel("<ZoomDisplay />", "offset x reached max:", maxOffsetX)
+      LOG_DEBUG_LABEL("<ZoomDisplay />", "offset x reached max:", maxOffsetX)
     }
 
     clampedXImgPos = clampedX

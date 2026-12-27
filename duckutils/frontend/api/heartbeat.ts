@@ -1,3 +1,4 @@
+import { LOG_DEBUG_LABEL } from "macro-def"
 import { BACKEND_URL } from "./route"
 
 /**Start the app heartbeat, the function name is obvious to you, isn't it?
@@ -29,6 +30,12 @@ import { BACKEND_URL } from "./route"
  * @returns *absolutely nothing*
  */
 export function startHeartbeat(onAlive: () => void, onDead: () => void) {
+  if (TOAST_DEBUG) {
+    LOG_DEBUG_LABEL("heartbeat", "heartbeat is disabled on dev mode, you might have to start the server manually instead.")
+    onAlive()
+    return
+  }
+
   const EMPTY_PAYLOAD = new Blob([], { type: 'application/octet-stream' })
 
   const heartbeat = async() => {

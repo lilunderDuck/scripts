@@ -16,7 +16,7 @@ if (mTraverse && typeof mTraverse === "object" && "default" in mTraverse) {
 
 export function macroPlugin(generatedTypeFilePath: string, debugMode: boolean) {
   const MACRO_EXPORTS = {
-    'duckutils/macro': {
+    'macro-def': {
       macros: [
         randomString,
         randomNumber,
@@ -38,7 +38,8 @@ export function macroPlugin(generatedTypeFilePath: string, debugMode: boolean) {
   })
 
   return vitePluginMacro({
-    typesPath: generatedTypeFilePath
+    typesPath: generatedTypeFilePath,
+    exclude: "node_modules"
   })
     .use(macroProvider)
     .toPlugin()
