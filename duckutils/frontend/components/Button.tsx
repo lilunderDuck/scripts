@@ -36,7 +36,9 @@ export const enum ButtonVariant {
   SECONDARY,
   DANGER,
   WARNING,
-  NO_BACKGROUND
+  NO_BACKGROUND,
+  /**Matches with app's default background, which is just `var(--crust)`. */
+  MATCH_BACKGROUND,
 }
 
 export const enum ButtonSize {
@@ -46,6 +48,16 @@ export const enum ButtonSize {
 }
 
 const BUTTON_BG_MAPPING: Record<ButtonVariant, string> = {
+  [ButtonVariant.MATCH_BACKGROUND]: css`
+    background-color: var(--crust);
+    &:not(:disabled):hover {
+      background-color: var(--surface2);
+    }
+
+    &:not(:disabled):focus-visible {
+      outline-color: var(--surface2);
+    }
+  `,
   [ButtonVariant.DEFAULT]: css`
     background-color: var(--surface0);
     &:not(:disabled):hover {
@@ -131,6 +143,7 @@ export function Button(props: IButtonProps) {
   const thisButtonVariant = props.variant$ ?? ButtonVariant.DEFAULT
   const buttonTextColor =
     thisButtonVariant == ButtonVariant.DEFAULT ||
+    thisButtonVariant == ButtonVariant.MATCH_BACKGROUND ||
     thisButtonVariant == ButtonVariant.NO_BACKGROUND ? 
       button__textLight : 
       button__textDark

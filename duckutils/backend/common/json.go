@@ -3,6 +3,7 @@ package common
 import (
 	"encoding/json"
 	"os"
+	"toast/duckutils/backend/debug"
 )
 
 func ParseJson[T any](jsonByteData []byte) (T, error) {
@@ -27,6 +28,10 @@ func StringifyJson(anyJson any) string {
 }
 
 func WriteJsonFile(path string, anyJson any) error {
+	if debug.IS_ENABLED {
+		debug.InfoLabelf("json", "writing file to %s", path)
+	}
+
 	rawData, err := json.Marshal(anyJson)
 	if err != nil {
 		return err
@@ -36,6 +41,10 @@ func WriteJsonFile(path string, anyJson any) error {
 }
 
 func ReadJsonFile[T any](path string) (T, error) {
+	if debug.IS_ENABLED {
+		debug.InfoLabelf("json", "reading file at %s", path)
+	}
+
 	dataInDisk, err := os.ReadFile(path)
 	var dummy T
 	if err != nil {

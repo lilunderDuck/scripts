@@ -58,7 +58,7 @@ export function config(configEnv: ConfigEnv, basePath: string, backendPort: numb
       molcssPlugin({
         content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/**/*.{js,jsx,ts,tsx}'],
       }),
-      macroPlugin('./duckutils/macro.d.ts', isDevMode),
+      macroPlugin('./duckutils/@types/macro.ts', isDevMode),
       debugLogPlugin(isDevMode),
       noFlashbangOnOpenPlugin()
     ],

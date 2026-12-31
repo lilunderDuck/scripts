@@ -4,21 +4,22 @@ import { defineMacro, type Macro } from "vite-plugin-macro"
 type ConsoleType = "log" | "warn" | "error" | "debug"
 
 const CONSOLE_MAPPING = {
-  log: {
-    color: "#89dceb"
-  },
-  warn: {
-    color: "#f9e2af"
-  },
-  error: {
-    color: "#f38ba8"
-  },
-  debug: {
-    color: "#b4befe"
-  }
-} as const satisfies Record<ConsoleType, {
-  color: string
-}>
+  log: "#89dceb",
+  warn: "#f9e2af",
+  error: "#f38ba8",
+  debug: "#b4befe"
+} as const satisfies Record<ConsoleType, string>
+
+function makeSureToScreamToCatchMyAttention(
+  macroName: string, 
+  withCustomLabel: boolean = false
+) {
+  return [
+    "YOU USE THIS DEBUG MACRO INCORRECTLY!!!",
+    `${macroName}() expected to have ${withCustomLabel ? '2 arguments' : '1 argument'}.`,
+    "Don't put something that run some kind of side-effects into this macro, because it will strip everything on production mode!"
+  ]
+}
 
 function formatLabel<const T extends string>(bgColor: T) {
   return `padding-inline: 5px; padding-block: 1px; border-radius: 6px; background-color: ${bgColor}; color: #11111b; font-weight:bold` as const
@@ -30,7 +31,10 @@ function debugLogMacroHandler(
   labelName: string,
   withCustomLabel: boolean = false
 ): (debugMode: boolean) => Macro {
-  const sick = withCustomLabel ? "(label: string, ...something: any[]): void" : "(...something: any[]): void"
+  const sick = withCustomLabel ? 
+    "(label: string, ...something: any[]): void" : 
+    "(...something: any[]): void"
+  // ...
 
   return (debugMode: boolean) => defineMacro(macroName)
     .withSignature(sick)
@@ -44,7 +48,6 @@ function debugLogMacroHandler(
       if (args.length === 0) throw new SyntaxError("YOU USE THIS DEBUG MACRO INCORRECTLY!!!!!!!!")
 
       const mapped = CONSOLE_MAPPING[consoleMethod]
-
       const RESET_ALL_STYLE = types.stringLiteral("")
 
       if (withCustomLabel) {
@@ -56,7 +59,7 @@ function debugLogMacroHandler(
           template.statement.ast`
             console.${types.identifier(consoleMethod)}(
               ${types.stringLiteral(`%c${labelName}%c %c${label.value}%c`)},
-              ${types.stringLiteral(formatLabel(mapped.color))}, 
+              ${types.stringLiteral(formatLabel(mapped))}, 
               ${RESET_ALL_STYLE},
               ${types.stringLiteral(formatLabel("#f5c2e7"))}, 
               ${RESET_ALL_STYLE},
@@ -69,7 +72,7 @@ function debugLogMacroHandler(
           template.statement.ast`
             console.${types.identifier(consoleMethod)}(
               ${types.stringLiteral(`%c${labelName}%c`)},
-              ${types.stringLiteral(formatLabel(mapped.color))},
+              ${types.stringLiteral(formatLabel(mapped))},
               ${RESET_ALL_STYLE},
               ${args}
             )
